@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 440px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .logo-area { text-align: center; margin-bottom: 28px; }
+        .logo-area .icon { font-size: 52px; }
+        .logo-area h1 { font-size: 24px; color: #1a1a2e; margin: 10px 0 5px; }
+        .logo-area p { color: #888; font-size: 13px; }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+        .badge-student { background: #e8f5e9; color: #2e7d32; }
+        .badge-staff   { background: #e3f2fd; color: #0d47a1; }
+        .badge-admin   { background: #fce4ec; color: #880e4f; }
+        .badge-cashier { background: #fff3e0; color: #e65100; }
+        .badge-canteen_manager { background: #f3e5f5; color: #4a148c; }
+        .badge-college_admin   { background: #fce4ec; color: #880e4f; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            margin: 0;
+        }
+        .form-group input:focus { border-color: #4CAF50; outline: none; }
+        .form-group .hint { font-size: 11px; color: #aaa; margin-top: 5px; }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 4px;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+        }
+        .btn-student { background: linear-gradient(135deg, #4CAF50, #2e7d32); }
+        .btn-student:hover { box-shadow: 0 5px 20px rgba(76,175,80,0.4); }
+        .btn-staff   { background: linear-gradient(135deg, #2196F3, #1565C0); }
+        .btn-staff:hover { box-shadow: 0 5px 20px rgba(33,150,243,0.4); }
+        .btn-admin   { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .btn-admin:hover { box-shadow: 0 5px 20px rgba(231,76,60,0.4); }
+
+        .error-box {
+            background: #ffeaea;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .divider { border: none; border-top: 1px solid #f0f0f0; margin: 20px 0 15px; }
+        .register-link { text-align: center; }
+        .register-link a { color: #4CAF50; font-weight: bold; text-decoration: none; font-size: 14px; }
+        .register-link a:hover { text-decoration: underline; }
+        .register-link.staff-reg a { color: #2196F3; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: #aaa;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo-area">
+            {% if role == 'student' %}<div class="icon">🎓</div>
+            {% elif role == 'staff' %}<div class="icon">👨‍🏫</div>
+            {% elif role == 'cashier' %}<div class="icon">💰</div>
+            {% elif role == 'canteen_manager' %}<div class="icon">👨‍🍳</div>
+            {% elif role == 'college_admin' %}<div class="icon">🏫</div>
+            {% else %}<div class="icon">🔐</div>{% endif %}
+
+            <h1>Campus Canteen</h1>
+            <p>Online Food Ordering System</p>
+            <div class="role-badge badge-{{ role }}">
+                {% if role == 'student' %}Student Login
+                {% elif role == 'staff' %}Staff / Faculty Login
+                {% elif role == 'cashier' %}Cashier Login
+                {% elif role == 'canteen_manager' %}Canteen Manager Login
+                {% elif role == 'college_admin' %}College Admin Login
+                {% else %}{{ role | replace('_', ' ') | title }} Login{% endif %}
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label>
+                    {% if role == 'student' %}Student ID
+                    {% elif role == 'staff' %}Full Name (Username)
+                    {% else %}Username{% endif %}
+                </label>
+                <input
+                    name="username"
+                    placeholder="{% if role == 'student' %}e.g. CB.PS.I5DAS22136{% elif role == 'staff' %}e.g. Priya Sharma{% else %}Enter username{% endif %}"
+                    required
+                    autocomplete="username"
+                    value="{{ request.form.get('username', '') }}"
+                >
+                {% if role == 'student' %}
+                <div class="hint">Format: CB.PS.&lt;2chars&gt;&lt;3letters&gt;&lt;5digits&gt;</div>
+                {% elif role == 'staff' %}
+                <div class="hint">Enter your full name exactly as registered</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+                {% if role in ['student', 'staff'] %}
+                <div class="hint">Letters and numbers only</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-login
+                {% if role == 'student' %}btn-student
+                {% elif role == 'staff' %}btn-staff
+                {% else %}btn-admin{% endif %}">
+                {% if role == 'student' %}🔑 Student Login
+                {% elif role == 'staff' %}🔑 Staff Login
+                {% elif role == 'cashier' %}💰 Cashier Login
+                {% elif role == 'canteen_manager' %}👨‍🍳 Manager Login
+                {% elif role == 'college_admin' %}🏫 Admin Login
+                {% else %}🔐 Login{% endif %}
+            </button>
+        </form>
+
+        {% if role in ['student', 'staff'] %}
+        <div class="divider"></div>
+        <div class="register-link {% if role == 'staff' %}staff-reg{% endif %}">
+            New here? <a href="/register/{{ role }}">Create an account →</a>
+        </div>
+        {% endif %}
+
+        <a href="{% if role in ['student', 'staff'] %}/user{% else %}/admin{% endif %}" class="back-link">← Back</a>
+    </div>
+</body>
+</html>

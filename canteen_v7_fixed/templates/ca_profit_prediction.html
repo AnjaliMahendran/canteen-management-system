@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Profit Prediction – College Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{--navy:#0f172a;--indigo:#3730a3;--accent:#4f46e5;--teal:#0f766e;--rose:#be123c;--amber:#b45309;--slate:#475569;--surface:#f8fafc;--card:#fff;--border:#e2e8f0;--summer:#f59e0b;--monsoon:#06b6d4;--winter:#6366f1;}
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--navy);}
+  .navbar{background:var(--navy);padding:0 32px;display:flex;justify-content:space-between;align-items:center;height:60px;position:sticky;top:0;z-index:100;}
+  .navbar-brand{font-family:'DM Serif Display',serif;font-size:18px;color:white;display:flex;align-items:center;gap:10px;}
+  .navbar-brand .badge{background:var(--accent);padding:2px 8px;border-radius:20px;font-size:10px;font-family:'DM Sans',sans-serif;font-weight:600;text-transform:uppercase;}
+  .nav-links a{color:rgba(255,255,255,0.7);text-decoration:none;padding:6px 12px;border-radius:6px;font-size:13px;margin-left:2px;}
+  .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.1);color:white;}
+  .nav-links a.logout{color:#fca5a5;border:1px solid rgba(252,165,165,0.3);margin-left:8px;}
+  .page{max-width:1380px;margin:0 auto;padding:28px 24px;}
+  
+  /* Hero AI Banner */
+  .ai-hero{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 40%,#1e40af 70%,#0f766e 100%);border-radius:20px;padding:32px 36px;margin-bottom:28px;color:white;display:flex;justify-content:space-between;align-items:center;}
+  .ai-hero h1{font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:6px;}
+  .ai-hero p{font-size:14px;opacity:0.8;}
+  .ai-badge{background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,0.2);display:inline-flex;align-items:center;gap:6px;margin-top:10px;}
+  .ai-badge::before{content:'🤖';}
+  
+  /* Season switcher */
+  .season-tabs{display:flex;gap:8px;background:white;border-radius:12px;padding:6px;border:1px solid var(--border);width:fit-content;margin-bottom:24px;}
+  .season-tab{padding:8px 22px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--slate);transition:all 0.2s;}
+  .season-tab.summer{color:var(--summer);}  .season-tab.summer.active{background:var(--summer);color:white;}
+  .season-tab.monsoon{color:var(--monsoon);}  .season-tab.monsoon.active{background:var(--monsoon);color:white;}
+  .season-tab.winter{color:var(--winter);}  .season-tab.winter.active{background:var(--winter);color:white;}
+  
+  /* KPI cards */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+  .kpi{background:var(--card);border-radius:16px;padding:22px 20px;border:1px solid var(--border);position:relative;overflow:hidden;}
+  .kpi::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:0.08;}
+  .kpi.teal::after{background:var(--teal);}  .kpi.teal .kpi-num{color:var(--teal);}
+  .kpi.indigo::after{background:var(--indigo);}  .kpi.indigo .kpi-num{color:var(--indigo);}
+  .kpi.amber::after{background:var(--amber);}  .kpi.amber .kpi-num{color:var(--amber);}
+  .kpi.navy::after{background:var(--navy);}  .kpi.navy .kpi-num{color:var(--navy);}
+  .kpi-label{font-size:12px;color:var(--slate);font-weight:500;margin-bottom:8px;}
+  .kpi-num{font-size:28px;font-weight:700;font-family:'DM Serif Display',serif;}
+  .kpi-sub{font-size:11px;color:var(--slate);margin-top:4px;}
+
+  /* Download button */
+  .download-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e40af,#0f766e);color:white;padding:10px 22px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:opacity 0.2s;}
+  .download-btn:hover{opacity:0.9;}
+
+  /* Grid */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px;}
+  .card{background:var(--card);border-radius:16px;padding:22px;border:1px solid var(--border);}
+  .card-title{font-weight:700;font-size:15px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:#f8fafc;padding:9px 12px;text-align:left;color:#64748b;font-size:11px;font-weight:600;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  td{padding:9px 12px;border-bottom:1px solid #f8fafc;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafafa;}
+  .rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#f8fafc;color:var(--slate);}
+  .rank-1{background:#fef9c3;color:#92400e;}
+  .rank-2{background:#f0fdf4;color:#166534;}
+  .rank-3{background:#eff6ff;color:#1d4ed8;}
+
+  /* Tips box */
+  .tips-box{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:14px;padding:18px 22px;}
+  .tip-item{display:flex;gap:10px;padding:8px 0;font-size:13.5px;border-bottom:1px solid rgba(0,0,0,0.05);}
+  .tip-item:last-child{border-bottom:none;}
+
+  /* Canteen section card */
+  .canteen-section{background:var(--card);border-radius:16px;border:1px solid var(--border);margin-bottom:20px;overflow:hidden;}
+  .canteen-header{background:linear-gradient(135deg,var(--navy),#1e40af);padding:16px 22px;color:white;display:flex;justify-content:space-between;align-items:center;}
+  .canteen-header h3{font-family:'DM Serif Display',serif;font-size:17px;}
+  .canteen-body{padding:20px 22px;}
+  .mini-stats{display:flex;gap:20px;margin-bottom:16px;}
+  .mini-stat{text-align:center;}
+  .mini-stat .v{font-size:19px;font-weight:700;color:var(--teal);}
+  .mini-stat .l{font-size:11px;color:var(--slate);}
+
+  /* Profit bar */
+  .profit-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;}
+  .profit-bar-row .name{min-width:150px;color:var(--slate);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .profit-bar{flex:1;height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;}
+  .profit-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--indigo));}
+  .profit-val{min-width:70px;font-weight:600;color:var(--navy);text-align:right;}
+  
+  /* ── New Item Predictor ── */
+  .predictor-section{background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#0f766e 100%);border-radius:20px;padding:28px 32px;margin-bottom:28px;color:white;}
+  .predictor-section h2{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:6px;}
+  .predictor-section p{font-size:13px;opacity:0.75;margin-bottom:22px;}
+  .predictor-form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;align-items:end;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-group label{font-size:11px;font-weight:600;text-transform:uppercase;opacity:0.7;letter-spacing:0.5px;}
+  .form-group input,.form-group select{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:white;padding:10px 14px;border-radius:10px;font-size:14px;outline:none;transition:border 0.2s;}
+  .form-group input::placeholder{color:rgba(255,255,255,0.4);}
+  .form-group input:focus,.form-group select:focus{border-color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.18);}
+  .form-group select option{background:#1e1b4b;color:white;}
+  .predict-btn{background:linear-gradient(135deg,#4f46e5,#0f766e);border:none;color:white;padding:10px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.2s;white-space:nowrap;}
+  .predict-btn:hover{opacity:0.85;}
+  .predict-btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .result-card{margin-top:20px;border-radius:14px;overflow:hidden;display:none;}
+  .result-card.show{display:block;animation:fadeSlide 0.35s ease;}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .result-header{padding:18px 24px;display:flex;justify-content:space-between;align-items:center;}
+  .result-header.rise{background:linear-gradient(135deg,#064e3b,#065f46);}
+  .result-header.fall{background:linear-gradient(135deg,#7f1d1d,#991b1b);}
+  .result-header.neutral{background:linear-gradient(135deg,#1e3a5f,#1e40af);}
+  .verdict-text{font-size:28px;font-weight:800;font-family:'DM Serif Display',serif;}
+  .verdict-text.rise{color:#6ee7b7;}
+  .verdict-text.fall{color:#fca5a5;}
+  .verdict-text.neutral{color:#bfdbfe;}
+  .verdict-change{font-size:42px;font-weight:900;}
+  .verdict-change.rise{color:#34d399;}
+  .verdict-change.fall{color:#f87171;}
+  .verdict-change.neutral{color:#93c5fd;}
+  .result-body{background:rgba(255,255,255,0.06);padding:18px 24px;}
+  .result-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+  .result-metric{background:rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;text-align:center;}
+  .result-metric .rm-val{font-size:18px;font-weight:700;color:#e2e8f0;}
+  .result-metric .rm-label{font-size:10px;text-transform:uppercase;opacity:0.6;margin-top:3px;}
+  .reason-list{list-style:none;padding:0;}
+  .reason-list li{padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.07);opacity:0.9;}
+  .reason-list li:last-child{border-bottom:none;}
+  .confidence-bar-wrap{margin-top:14px;}
+  .confidence-label{font-size:11px;opacity:0.65;margin-bottom:6px;}
+  .confidence-bar{height:8px;border-radius:4px;background:rgba(255,255,255,0.12);}
+  .confidence-fill{height:100%;border-radius:4px;transition:width 0.6s ease;}
+  .confidence-fill.rise{background:linear-gradient(90deg,#34d399,#10b981);}
+  .confidence-fill.fall{background:linear-gradient(90deg,#f87171,#ef4444);}
+  .confidence-fill.neutral{background:linear-gradient(90deg,#93c5fd,#60a5fa);}
+  @media(max-width:900px){.kpi-grid{grid-template-columns:1fr 1fr;}.grid-2,.grid-3{grid-template-columns:1fr;}.ai-hero{flex-direction:column;gap:16px;}.predictor-form{grid-template-columns:1fr 1fr;}.result-metrics{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand">🏛️ Canteen Admin <span class="badge">College Admin</span></div>
+  <div class="nav-links">
+    <a href="/college_admin/dashboard">Dashboard</a>
+    <a href="/college_admin/reports">Reports</a>
+    <a href="/college_admin/profit_prediction" class="active">🤖 AI Prediction</a>
+    <a href="/college_admin/canteens">Canteens</a>
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- AI Hero Banner -->
+  <div class="ai-hero">
+    <div>
+      <h1>🤖 AI Profit Prediction Engine</h1>
+      <p>Seasonal demand analysis across all canteens using machine learning</p>
+      <div class="ai-badge">Powered by Seasonal ML Algorithm · {{ canteen_results.values()|map(attribute='total_items_analyzed')|sum if canteen_results else 0 }} items analyzed</div>
+    </div>
+    <div style="text-align:right;">
+      <a href="/college_admin/profit_prediction/download_pdf?season={{ selected_season }}" class="download-btn">
+        ⬇️ Download Full PDF Report
+      </a>
+      <div style="font-size:11px;opacity:0.6;margin-top:6px;">Auto-notified to College Admin</div>
+    </div>
+  </div>
+
+  <!-- ═══ NEW MENU ITEM PROFIT PREDICTOR ═══ -->
+  <div class="predictor-section">
+    <h2>🔮 New Menu Item Profit Predictor</h2>
+    <p>Enter details of a new item to predict whether it will cause a profit % rise or fall using AI seasonal analysis</p>
+
+    <div class="predictor-form" id="predictorForm">
+      <div class="form-group">
+        <label>Menu Item Name</label>
+        <input type="text" id="pi_name" placeholder="e.g. Mango Lassi, Samosa..." />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="pi_category">
+          <option value="">-- Select --</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Beverages">Beverages</option>
+          <option value="Breakfast">Breakfast</option>
+          <option value="Main Course">Main Course</option>
+          <option value="Healthy">Healthy</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Current Season</label>
+        <select id="pi_season">
+          <option value="">-- Select --</option>
+          <option value="Summer">☀️ Summer</option>
+          <option value="Monsoon">🌧️ Monsoon</option>
+          <option value="Winter">❄️ Winter</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" id="pi_price" placeholder="e.g. 45" min="1" step="0.5" />
+      </div>
+      <button class="predict-btn" id="predictBtn" onclick="runPrediction()">
+        🤖 Predict
+      </button>
+    </div>
+
+    <div id="errorMsg" style="color:#fca5a5;font-size:13px;margin-top:10px;display:none;"></div>
+    <div id="loadingMsg" style="color:rgba(255,255,255,0.6);font-size:13px;margin-top:10px;display:none;">⏳ Analysing with AI model...</div>
+
+    <!-- Result Card -->
+    <div class="result-card" id="resultCard">
+      <div class="result-header" id="resultHeader">
+        <div>
+          <div class="verdict-text" id="verdictText"></div>
+          <div style="font-size:12px;opacity:0.65;margin-top:4px;" id="verdictSub"></div>
+        </div>
+        <div class="verdict-change" id="verdictChange"></div>
+      </div>
+      <div class="result-body">
+        <div class="result-metrics" id="resultMetrics"></div>
+        <div style="font-size:12px;font-weight:600;text-transform:uppercase;opacity:0.55;margin-bottom:8px;">📋 AI Reasoning</div>
+        <ul class="reason-list" id="reasonList"></ul>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-label">Prediction Confidence: <span id="confPct"></span>%</div>
+          <div class="confidence-bar"><div class="confidence-fill" id="confFill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decision Tree Model Info Panel -->
+  {% if canteen_results %}
+  {% set any_result = canteen_results.values()|list|first %}
+  {% set mm = any_result.model_metrics %}
+  <div style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);border-radius:16px;padding:20px 28px;margin-bottom:20px;color:white;display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+    <div>
+      <div style="font-size:11px;opacity:0.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">ML Algorithm</div>
+      <div style="font-size:17px;font-weight:700;">🌳 Decision Tree Regressor</div>
+      <div style="font-size:11px;opacity:0.7;margin-top:2px;">scikit-learn · criterion: squared_error · max_depth: 8</div>
+    </div>
+    <div style="flex:1;display:flex;gap:24px;flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#34d399;">{{ mm.r2_score }}</div>
+        <div style="font-size:10px;opacity:0.7;">R² Score</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#60a5fa;">{{ mm.mae }}</div>
+        <div style="font-size:10px;opacity:0.7;">MAE (units)</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#f59e0b;">{{ mm.accuracy_pct }}%</div>
+        <div style="font-size:10px;opacity:0.7;">Accuracy</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#a78bfa;">{{ mm.tree_depth }}</div>
+        <div style="font-size:10px;opacity:0.7;">Tree Depth</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#fb7185;">{{ mm.n_leaves }}</div>
+        <div style="font-size:10px;opacity:0.7;">Leaf Nodes</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#67e8f9;">{{ mm.train_samples }}</div>
+        <div style="font-size:10px;opacity:0.7;">Training Rows</div>
+      </div>
+    </div>
+    <div style="font-size:11px;opacity:0.55;align-self:flex-end;">
+      Features: season · category · price · price_tier · price_sensitivity · keyword_score · base_demand · season_weight
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Season Tabs -->
+  <div class="season-tabs">
+    {% for s in seasons %}
+    <a href="?season={{ s }}" class="season-tab {{ s|lower }} {% if s == selected_season %}active{% endif %}">
+      {% if s == 'Summer' %}☀️{% elif s == 'Monsoon' %}🌧️{% else %}❄️{% endif %} {{ s }}
+      {% if s == current_season %}<sup style="font-size:9px;">NOW</sup>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-grid">
+    <div class="kpi teal">
+      <div class="kpi-label">Total Predicted Revenue</div>
+      <div class="kpi-num">₹{{ "{:,.0f}".format(total_rev) }}</div>
+      <div class="kpi-sub">All canteens · {{ selected_season }} season</div>
+    </div>
+    <div class="kpi indigo">
+      <div class="kpi-label">Total Predicted Profit</div>
+      <div class="kpi-num">₹{{ "{:,.0f}".format(total_prof) }}</div>
+      <div class="kpi-sub">After estimated costs</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Overall Profit Margin</div>
+      <div class="kpi-num">{{ overall_margin }}%</div>
+      <div class="kpi-sub">Avg across categories</div>
+    </div>
+    <div class="kpi navy">
+      <div class="kpi-label">Canteens Analyzed</div>
+      <div class="kpi-num">{{ canteens|length }}</div>
+      <div class="kpi-sub">Active canteens</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📊 Profit by Canteen ({{ selected_season }})</div>
+      <canvas id="canteenChart" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Season-over-Season Comparison</div>
+      <canvas id="seasonChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Per-Canteen Sections -->
+  {% for cname, result in canteen_results.items() %}
+  <div class="canteen-section">
+    <div class="canteen-header">
+      <h3>📍 {{ cname }}</h3>
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="v">₹{{ "{:,.0f}".format(result.total_predicted_profit) }}</div><div class="l">Predicted Profit</div></div>
+        <div class="mini-stat"><div class="v">{{ result.overall_margin_pct }}%</div><div class="l">Margin</div></div>
+        <div class="mini-stat"><div class="v">{{ result.total_items_analyzed }}</div><div class="l">Items</div></div>
+      </div>
+    </div>
+    <div class="canteen-body">
+      <div class="grid-2">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:var(--slate);">🏆 TOP 10 PROFIT ITEMS</div>
+          {% for p in result.top_picks %}
+          {% set max_p = result.top_picks[0].predicted_profit if result.top_picks else 1 %}
+          <div class="profit-bar-row">
+            <div class="name">{{ loop.index }}. {{ p.item_name[:28] }}</div>
+            <div class="profit-bar"><div class="profit-bar-fill" style="width:{{ [(p.predicted_profit/max_p*100)|int, 100]|min }}%"></div></div>
+            <div class="profit-val">₹{{ "{:,.0f}".format(p.predicted_profit) }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:var(--slate);">📂 CATEGORY BREAKDOWN</div>
+          <table>
+            <thead><tr><th>Category</th><th>Profit</th><th>Margin</th></tr></thead>
+            <tbody>
+            {% for cat, stats in result.category_summary.items() %}
+            <tr>
+              <td>{{ cat }}</td>
+              <td style="font-weight:600;color:var(--teal);">₹{{ "{:,.0f}".format(stats.profit) }}</td>
+              <td>
+                <span style="padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;
+                  {% if stats.margin_pct > 44 %}background:#dcfce7;color:#166534;
+                  {% elif stats.margin_pct > 40 %}background:#fef9c3;color:#92400e;
+                  {% else %}background:#fee2e2;color:#991b1b;{% endif %}">
+                  {{ stats.margin_pct }}%
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Seasonal Recommendations -->
+  {% set first_result = canteen_results.values()|list|first %}
+  {% if first_result %}
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">
+      💡 AI Recommendations for {{ selected_season }}
+      <span style="font-size:11px;font-weight:400;color:var(--slate);">Sent to all canteen managers</span>
+    </div>
+    <div class="tips-box">
+      {% for tip in first_result.seasonal_advice %}
+      <div class="tip-item">{{ tip }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+// Canteen Profit Bar Chart
+const canteenNames = {{ canteen_results.keys()|list|tojson }};
+const canteenProfits = {{ canteen_results.values()|map(attribute='total_predicted_profit')|list|tojson }};
+const canteenRevenues = {{ canteen_results.values()|map(attribute='total_predicted_revenue')|list|tojson }};
+
+new Chart(document.getElementById('canteenChart'), {
+  type: 'bar',
+  data: {
+    labels: canteenNames,
+    datasets: [
+      { label: 'Revenue', data: canteenRevenues, backgroundColor: 'rgba(79,70,229,0.15)', borderColor: '#4f46e5', borderWidth: 2, borderRadius: 6 },
+      { label: 'Profit', data: canteenProfits, backgroundColor: 'rgba(15,118,110,0.8)', borderColor: '#0f766e', borderWidth: 2, borderRadius: 6 },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, ticks: { callback: v => '₹'+v.toLocaleString('en-IN') } } } }
+});
+
+// Season comparison – sum profits across all canteens per season
+{% set summer_total = namespace(v=0) %}
+{% set monsoon_total = namespace(v=0) %}
+{% set winter_total = namespace(v=0) %}
+{% for cname, seasons in all_canteen_data.items() %}
+  {% if 'Summer'  in seasons %}{% set summer_total.v  = summer_total.v  + seasons['Summer'].total_predicted_profit  %}{% endif %}
+  {% if 'Monsoon' in seasons %}{% set monsoon_total.v = monsoon_total.v + seasons['Monsoon'].total_predicted_profit %}{% endif %}
+  {% if 'Winter'  in seasons %}{% set winter_total.v  = winter_total.v  + seasons['Winter'].total_predicted_profit  %}{% endif %}
+{% endfor %}
+
+new Chart(document.getElementById('seasonChart'), {
+  type: 'bar',
+  data: {
+    labels: ['☀️ Summer', '🌧️ Monsoon', '❄️ Winter'],
+    datasets: [{
+      label: 'Total Predicted Profit',
+      data: [{{ summer_total.v }}, {{ monsoon_total.v }}, {{ winter_total.v }}],
+      backgroundColor: ['rgba(245,158,11,0.8)', 'rgba(6,182,212,0.8)', 'rgba(99,102,241,0.8)'],
+      borderRadius: 8,
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: v => '₹'+v.toLocaleString('en-IN') } } } }
+});
+
+// ═══ New Item Predictor Logic ═══
+async function runPrediction() {
+  const name     = document.getElementById('pi_name').value.trim();
+  const category = document.getElementById('pi_category').value;
+  const season   = document.getElementById('pi_season').value;
+  const price    = document.getElementById('pi_price').value.trim();
+  const errDiv   = document.getElementById('errorMsg');
+  const loadDiv  = document.getElementById('loadingMsg');
+  const btn      = document.getElementById('predictBtn');
+  const card     = document.getElementById('resultCard');
+
+  errDiv.style.display = 'none';
+  card.classList.remove('show');
+
+  if (!name || !category || !season || !price) {
+    errDiv.textContent = '⚠️ Please fill all fields before predicting.';
+    errDiv.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  loadDiv.style.display = 'block';
+
+  const fd = new FormData();
+  fd.append('item_name', name);
+  fd.append('category', category);
+  fd.append('season', season);
+  fd.append('price', price);
+
+  try {
+    const resp = await fetch('/college_admin/profit_prediction/new_item', { method: 'POST', body: fd });
+    const data = await resp.json();
+
+    if (data.error) {
+      errDiv.textContent = '❌ ' + data.error;
+      errDiv.style.display = 'block';
+    } else {
+      renderResult(data);
+    }
+  } catch(e) {
+    errDiv.textContent = '❌ Network error. Please try again.';
+    errDiv.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    loadDiv.style.display = 'none';
+  }
+}
+
+function renderResult(d) {
+  const card    = document.getElementById('resultCard');
+  const header  = document.getElementById('resultHeader');
+  const vText   = document.getElementById('verdictText');
+  const vSub    = document.getElementById('verdictSub');
+  const vChange = document.getElementById('verdictChange');
+  const metrics = document.getElementById('resultMetrics');
+  const reasons = document.getElementById('reasonList');
+  const confPct = document.getElementById('confPct');
+  const confFill= document.getElementById('confFill');
+
+  const v = d.verdict;   // 'rise' | 'fall' | 'neutral'
+  const sign = d.profit_change_pct > 0 ? '+' : '';
+  const emoji = v === 'rise' ? '📈' : v === 'fall' ? '📉' : '➡️';
+  const label = v === 'rise' ? 'PROFIT WILL RISE' : v === 'fall' ? 'PROFIT WILL FALL' : 'PROFIT NEUTRAL';
+
+  header.className = 'result-header ' + v;
+  vText.className  = 'verdict-text '  + v;
+  vChange.className= 'verdict-change '+ v;
+  vText.textContent  = emoji + ' ' + label;
+  vSub.textContent   = `For "${d.item_name}" (${d.category}) in ${d.season} season at ₹${d.price}`;
+  vChange.textContent= sign + d.profit_change_pct + '%';
+
+  metrics.innerHTML = `
+    <div class="result-metric"><div class="rm-val">${d.predicted_units}</div><div class="rm-label">Units/Day</div></div>
+    <div class="result-metric"><div class="rm-val">₹${d.predicted_revenue.toLocaleString('en-IN')}</div><div class="rm-label">Est. Revenue/Day</div></div>
+    <div class="result-metric"><div class="rm-val">₹${d.predicted_profit.toLocaleString('en-IN')}</div><div class="rm-label">Est. Profit/Day</div></div>
+    <div class="result-metric"><div class="rm-val">${d.item_margin_pct}%</div><div class="rm-label">Item Margin %</div></div>
+  `;
+
+  reasons.innerHTML = d.reasons.map(r => `<li>${r}</li>`).join('');
+
+  confPct.textContent = d.confidence_pct;
+  confFill.className  = 'confidence-fill ' + v;
+  setTimeout(() => { confFill.style.width = d.confidence_pct + '%'; }, 50);
+
+  card.classList.add('show');
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>

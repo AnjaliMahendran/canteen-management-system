@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Menu Management</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            display: block;
+            height: auto;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-buttons button {
+            margin: 0 5px;
+        }
+        
+        .add-item-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .add-item-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .add-item-form input {
+            margin: 0;
+            width: 100%;
+        }
+        
+        .add-item-form button {
+            margin: 0;
+        }
+        
+        .menu-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-unavailable {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-buttons button {
+            padding: 8px 15px;
+            margin: 0 5px;
+            font-size: 12px;
+        }
+        
+        .btn-toggle {
+            background: #FF9800;
+        }
+        
+        .btn-delete {
+            background: #f44336;
+        }
+        
+        .btn-orders {
+            background: #2196F3;
+        }
+        
+        .btn-logout {
+            background: #757575;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="header">
+            <div>
+                <h1>Menu Management</h1>
+                <p>Welcome, {{ user }}!</p>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn-orders" onclick="window.location.href='/admin/orders'">View Orders</button>
+                <button class="btn-logout" onclick="window.location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <div class="add-item-card">
+            <h2>Add New Menu Item</h2>
+            <form method="POST" action="/admin/add_item" class="add-item-form">
+                <input type="text" name="item_name" placeholder="Item Name" required>
+                <input type="number" name="price" placeholder="Price (₹)" step="0.01" required>
+                <input type="text" name="description" placeholder="Description">
+                <button type="submit">Add Item</button>
+            </form>
+        </div>
+        
+        <div class="menu-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item Name</th>
+                        <th>Price</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in menu_items %}
+                    <tr>
+                        <td>{{ item[0] }}</td>
+                        <td><strong>{{ item[1] }}</strong></td>
+                        <td>₹{{ item[2] }}</td>
+                        <td>{{ item[3] or '-' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ 'available' if item[4] else 'unavailable' }}">
+                                {{ 'Available' if item[4] else 'Unavailable' }}
+                            </span>
+                        </td>
+                        <td class="action-buttons">
+                            <button class="btn-toggle" onclick="window.location.href='/admin/toggle_item/{{ item[0] }}'">
+                                {{ 'Disable' if item[4] else 'Enable' }}
+                            </button>
+                            <button class="btn-delete" onclick="confirmDelete({{ item[0] }}, '{{ item[1] }}')">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        function confirmDelete(itemId, itemName) {
+            if (confirm('Are you sure you want to delete "' + itemName + '"?\n\nThis will also remove it from all existing orders.')) {
+                window.location.href = '/admin/delete_item/' + itemId;
+            }
+        }
+    </script>
+</body>
+</html>

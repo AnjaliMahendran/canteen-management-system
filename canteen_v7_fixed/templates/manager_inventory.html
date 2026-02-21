@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Management - Canteen Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        .navbar { background: linear-gradient(135deg, #4a148c, #7b1fa2); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 20px; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 15px; padding: 7px 14px; border-radius: 6px; font-size: 13px; background: rgba(255,255,255,0.15); }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .page-title { font-size: 20px; font-weight: bold; color: #333; margin-bottom: 20px; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; }
+        .card h3 { font-size: 16px; color: #4a148c; margin-bottom: 16px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #f5f5f5; padding: 10px 12px; text-align: left; color: #555; font-size: 12px; text-transform: uppercase; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+        tr:hover td { background: #fafafa; }
+        .btn { padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; }
+        .btn-purple { background: #7b1fa2; color: white; }
+        .btn-green  { background: #388e3c; color: white; }
+        .btn-red    { background: #d32f2f; color: white; }
+        .btn-orange { background: #f57c00; color: white; }
+        .btn-blue   { background: #1976d2; color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .badge-low { background: #fce4ec; color: #d32f2f; }
+        .badge-ok  { background: #e8f5e9; color: #2e7d32; }
+        .badge-pending   { background: #fff3e0; color: #e65100; }
+        .badge-fulfilled { background: #e8f5e9; color: #2e7d32; }
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 11px; font-weight: bold; color: #666; text-transform: uppercase; }
+        .form-group input, .form-group select { padding: 8px 12px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 13px; }
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; }
+        .modal-content { background:white; border-radius:12px; padding:24px; max-width:400px; margin:80px auto; }
+        .modal-content h3 { margin-bottom:16px; }
+        .progress-bar { height:8px; background:#e0e0e0; border-radius:4px; margin-top:4px; }
+        .progress-fill { height:100%; border-radius:4px; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>👨‍🍳 Canteen Manager Panel</h1>
+    <div class="nav-links">
+        <a href="/manager/dashboard">🏠 Dashboard</a>
+        <a href="/manager/menu">🍽️ Menu</a>
+        <a href="/manager/orders">📋 Orders</a>
+        <a href="/manager/inventory">📦 Inventory</a>
+        <a href="/manager/vendors">🚚 Vendors</a>
+        <a href="/manager/reports">📊 Reports</a>
+        <a href="/manager/feedback">💬 Feedback</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="page-title">📦 Inventory Management</div>
+
+    <div class="card">
+        <h3>➕ Add New Inventory Item</h3>
+        <form action="/manager/inventory/add" method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input name="item_name" placeholder="e.g. Rice" required style="width:160px;">
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input name="quantity" type="number" placeholder="50" required style="width:100px;">
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select name="unit" style="width:100px;">
+                        <option>pcs</option><option>kg</option><option>ltr</option>
+                        <option>gm</option><option>ml</option><option>box</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Low Stock Alert</label>
+                    <input name="threshold" type="number" placeholder="10" style="width:100px;">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-purple">➕ Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>📋 Stock Status</h3>
+        <table>
+            <tr><th>Item</th><th>Stock</th><th>Unit</th><th>Alert At</th><th>Status</th><th>Actions</th></tr>
+            {% for item in inventory %}
+            <tr>
+                <td><strong>{{ item.item_name }}</strong></td>
+                <td>
+                    {{ item.quantity }}
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:{{ [100, (item.quantity / (item.low_stock_threshold*3))*100]|min }}%;background:{% if item.quantity <= item.low_stock_threshold %}#d32f2f{% elif item.quantity <= item.low_stock_threshold*2 %}#f57c00{% else %}#388e3c{% endif %};"></div>
+                    </div>
+                </td>
+                <td>{{ item.unit }}</td>
+                <td>{{ item.low_stock_threshold }} {{ item.unit }}</td>
+                <td>
+                    <span class="badge {% if item.quantity <= item.low_stock_threshold %}badge-low{% else %}badge-ok{% endif %}">
+                        {% if item.quantity <= item.low_stock_threshold %}⚠️ Low Stock{% else %}✅ OK{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <button onclick="updateStock({{ item.id }},'{{ item.item_name }}',{{ item.quantity }},{{ item.low_stock_threshold }})" class="btn btn-sm btn-purple">Update</button>
+                    {% if item.quantity <= item.low_stock_threshold %}
+                    <button onclick="requestVendor('{{ item.item_name }}')" class="btn btn-sm btn-orange">Request Vendor</button>
+                    {% endif %}
+                    <a href="/manager/inventory/delete/{{ item.id }}" class="btn btn-sm btn-red" onclick="return confirm('Delete?')">Del</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>🚚 Vendor Requests</h3>
+        <table>
+            <tr><th>Item</th><th>Qty Requested</th><th>Status</th><th>Requested At</th><th>Action</th></tr>
+            {% for req in vendor_requests %}
+            <tr>
+                <td>{{ req.item_name }}</td>
+                <td>{{ req.quantity_requested }}</td>
+                <td><span class="badge badge-{{ req.status }}">{{ req.status.title() }}</span></td>
+                <td>{{ req.requested_at[:16] if req.requested_at else '-' }}</td>
+                <td>
+                    {% if req.status == 'pending' %}
+                    <form action="/manager/vendor/fulfill/{{ req.id }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-green">✅ Mark Fulfilled</button>
+                    </form>
+                    {% else %}-{% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px;">No vendor requests yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- Update Modal -->
+<div class="modal" id="updateModal">
+    <div class="modal-content">
+        <h3>📦 Update Stock</h3>
+        <p id="updateItemName" style="color:#7b1fa2;font-weight:bold;margin-bottom:16px;"></p>
+        <form id="updateForm" method="POST">
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>New Quantity</label>
+                <input name="quantity" id="update_qty" type="number" required>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Low Stock Alert Threshold</label>
+                <input name="threshold" id="update_thresh" type="number">
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn btn-purple">💾 Update</button>
+                <button type="button" onclick="document.getElementById('updateModal').style.display='none'" class="btn" style="background:#ddd;color:#333;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Vendor Request Modal -->
+<div class="modal" id="vendorModal">
+    <div class="modal-content">
+        <h3>🚚 Request Vendor Supply</h3>
+        <form action="/manager/vendor/request" method="POST">
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Item Name</label>
+                <input name="item_name" id="vendor_item" readonly style="background:#f5f5f5;">
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Quantity to Request</label>
+                <input name="quantity" type="number" placeholder="50" required>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn btn-orange">🚚 Send Request</button>
+                <button type="button" onclick="document.getElementById('vendorModal').style.display='none'" class="btn" style="background:#ddd;color:#333;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function updateStock(id, name, qty, thresh) {
+    document.getElementById('updateForm').action = '/manager/inventory/update/' + id;
+    document.getElementById('updateItemName').textContent = name;
+    document.getElementById('update_qty').value = qty;
+    document.getElementById('update_thresh').value = thresh;
+    document.getElementById('updateModal').style.display = 'block';
+}
+function requestVendor(itemName) {
+    document.getElementById('vendor_item').value = itemName;
+    document.getElementById('vendorModal').style.display = 'block';
+}
+window.onclick = function(e) {
+    ['updateModal','vendorModal'].forEach(id => {
+        if (e.target === document.getElementById(id))
+            document.getElementById(id).style.display = 'none';
+    });
+}
+</script>
+</body>
+</html>

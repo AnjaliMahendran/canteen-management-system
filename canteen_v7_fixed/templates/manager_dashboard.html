@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard - Campus Canteen</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:Arial,sans-serif;background:#f0f2f5;}
+        .navbar{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:white;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;}
+        .navbar h1{font-size:20px;}
+        .nav-links a{color:white;text-decoration:none;margin-left:12px;padding:7px 13px;border-radius:6px;font-size:13px;background:rgba(255,255,255,0.15);}
+        .nav-links a:hover{background:rgba(255,255,255,0.3);}
+        .container{max-width:1200px;margin:30px auto;padding:0 20px;}
+        .welcome{font-size:22px;font-weight:bold;color:#333;margin-bottom:16px;}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+        .stat-card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;border-left:4px solid #7b1fa2;}
+        .stat-card.orange{border-left-color:#f57c00;} .stat-card.green{border-left-color:#388e3c;}
+        .stat-card.red{border-left-color:#d32f2f;} .stat-card.blue{border-left-color:#1976d2;}
+        .stat-card .num{font-size:28px;font-weight:bold;color:#333;}
+        .stat-card .label{font-size:12px;color:#888;margin-top:4px;}
+        .alert-box{background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+        .alert-box.red{background:#fce4ec;border-color:#f48fb1;}
+        .notif-panel{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:20px;}
+        .notif-panel h3{font-size:15px;color:#4a148c;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+        .notif-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:13px;}
+        .notif-item:last-child{border-bottom:none;}
+        .notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+        .dot-urgent{background:#d32f2f;} .dot-warning{background:#f57c00;} .dot-info{background:#1976d2;}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+        .card{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+        .card h3{font-size:15px;color:#333;margin-bottom:14px;border-bottom:2px solid #f0f0f0;padding-bottom:8px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;}
+        th{background:#f5f5f5;padding:8px 10px;text-align:left;color:#555;font-size:11px;text-transform:uppercase;}
+        td{padding:8px 10px;border-bottom:1px solid #f5f5f5;}
+        .badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:bold;}
+        .badge-pending{background:#fff3e0;color:#e65100;}
+        .badge-completed{background:#e8f5e9;color:#2e7d32;}
+        .badge-cancelled,.badge-auto_cancelled{background:#fce4ec;color:#880e4f;}
+        .badge-paid{background:#e8f5e9;color:#2e7d32;}
+        .badge-unpaid{background:#fff3e0;color:#e65100;}
+        .btn{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-purple{background:#7b1fa2;color:white;}
+        .btn-red{background:#d32f2f;color:white;}
+        .low-stock-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f5f5f5;font-size:13px;}
+        .stock-low{color:#d32f2f;font-weight:bold;}
+        @media(max-width:768px){.grid2{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>👨‍🍳 Canteen Manager Panel</h1>
+    <div class="nav-links">
+        <a href="/manager/dashboard">🏠 Dashboard</a>
+        <a href="/manager/menu">🍽️ Menu</a>
+        <a href="/manager/orders">📋 Orders</a>
+        <a href="/manager/inventory">📦 Inventory</a>
+        <a href="/manager/vendors">🚚 Vendors</a>
+        <a href="/manager/reports">📊 Reports</a>
+        <a href="/manager/profit_prediction">🤖 AI Prediction</a>
+        <a href="/manager/feedback">💬 Feedback</a>
+        <a href="/manager/alerts">🔧 Worker Alerts</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="welcome">Welcome, {{ user }} 👋</div>
+
+    {% if overdue > 0 %}
+    <div class="alert-box red">
+        <span>🚨 <strong>{{ overdue }} order(s)</strong> overdue — not collected in {{ cancel_timeout }} minutes!</span>
+        <button class="btn btn-red" onclick="autoCancelOrders()">🗑️ Auto Cancel Now</button>
+    </div>
+    {% endif %}
+
+    {% if pending_vendors > 0 %}
+    <div class="alert-box">
+        <span>🚚 <strong>{{ pending_vendors }} vendor request(s)</strong> waiting for your approval</span>
+        <a href="/manager/vendors?status=pending" class="btn btn-purple">Review Now →</a>
+    </div>
+    {% endif %}
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card orange">
+            <div class="num">{{ pending_orders }}</div><div class="label">Pending Orders</div>
+        </div>
+        <div class="stat-card green">
+            <div class="num">{{ today_orders }}</div><div class="label">Today's Orders</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="num">₹{{ "%.0f"|format(today_revenue) }}</div><div class="label">Revenue (Paid)</div>
+        </div>
+        <div class="stat-card red">
+            <div class="num">{{ low_stock }}</div><div class="label">Low Stock Items</div>
+        </div>
+        <div class="stat-card">
+            <div class="num">{{ active_menu }}</div><div class="label">Active Menu Items</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="num">{{ pending_vendors }}</div><div class="label">Pending Vendor Req.</div>
+        </div>
+    </div>
+
+    <!-- Manager Notifications -->
+    {% if manager_notifs %}
+    <div class="notif-panel">
+        <h3>🔔 Live Alerts <span style="background:#d32f2f;color:white;padding:2px 8px;border-radius:10px;font-size:12px;">{{ manager_notifs|length }}</span></h3>
+        {% for n in manager_notifs %}
+        <div class="notif-item">
+            <span class="notif-dot dot-{{ n.type }}"></span>
+            <span>{{ n.message }} <span style="color:#aaa;font-size:11px;">— {{ n.created_at[:16] if n.created_at else '' }}</span></span>
+        </div>
+        {% endfor %}
+        <button onclick="clearNotifs()" style="margin-top:10px;padding:5px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:12px;background:white;">✓ Mark all read</button>
+    </div>
+    {% endif %}
+
+    <div class="grid2">
+        <div class="card">
+            <h3>📋 Recent Orders</h3>
+            <table>
+                <tr><th>Token</th><th>User</th><th>Amount</th><th>Status</th><th>Payment</th><th>Ago</th></tr>
+                {% for o in recent_orders %}
+                <tr>
+                    <td><strong>#{{ o.token_number }}</strong></td>
+                    <td>{{ o.username }}</td>
+                    <td>₹{{ "%.0f"|format(o.total_amount) }}</td>
+                    <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+                    <td><span class="badge badge-{{ o.payment_status }}">{{ o.payment_status }}</span></td>
+                    <td>{{ o.mins_ago }}m</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align:center;color:#aaa;">No orders yet</td></tr>
+                {% endfor %}
+            </table>
+            <br><a href="/manager/orders" class="btn btn-purple">View All Orders →</a>
+        </div>
+        <div class="card">
+            <h3>📦 Low Stock Alerts</h3>
+            {% for item in low_items %}
+            <div class="low-stock-item">
+                <span>{{ item.item_name }}</span>
+                <span class="stock-low">{{ item.quantity }} {{ item.unit }} left</span>
+            </div>
+            {% else %}
+            <p style="color:#888;font-size:13px;">✅ All items well stocked</p>
+            {% endfor %}
+            <br><a href="/manager/inventory" class="btn btn-purple">Manage Inventory →</a>
+        </div>
+    
+    <!-- Announcements from College Admin -->
+    {% if announcements %}
+    <div class="card" style="margin-bottom:20px;border-left:4px solid #1976d2;">
+      <h3 style="color:#1976d2;">📢 Announcements <span style="font-size:13px;font-weight:400;color:#888;">({{ announcements|length }})</span></h3>
+      {% for a in announcements %}
+      <div style="padding:10px 0;border-bottom:1px solid #f5f5f5;{% if loop.last %}border-bottom:none;{% endif %}">
+        <div onclick="toggleAnn('ann_m_{{ a.id }}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;">
+          <strong style="font-size:14px;color:#1a237e;">{{ a.title }}</strong>
+          <span id="ann_m_{{ a.id }}_icon" style="color:#1976d2;font-size:13px;margin-left:8px;">▼</span>
+        </div>
+        <div id="ann_m_{{ a.id }}" style="display:none;margin-top:4px;">
+          <p style="font-size:13px;color:#555;margin-top:4px;">{{ a.message }}</p>
+          <span style="font-size:11px;color:#aaa;">{{ a.created_at[:16] if a.created_at else '' }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <script>
+    function toggleAnn(id){
+      var el=document.getElementById(id);
+      var icon=document.getElementById(id+'_icon');
+      if(el.style.display==='none'){el.style.display='block';icon.textContent='▲';}
+      else{el.style.display='none';icon.textContent='▼';}
+    }
+    </script>
+    {% endif %}
+
+    <!-- Staff Attendance Entry -->
+    <div class="card">
+      <h3>✅ Mark Staff Attendance
+        <span style="font-size:12px;color:#888;font-weight:400;margin-left:8px;">Total working days: <strong>{{ att_total }}</strong></span>
+      </h3>
+      <form method="post" action="/manager/attendance/mark">
+        <input type="hidden" name="work_date" value="{% if now_date %}{{ now_date }}{% else %}{{ '' }}{% endif %}">
+        <table style="margin-bottom:12px;">
+          <tr><th>Username</th><th>Role</th><th>Days Present</th><th>Today</th></tr>
+          {% for s in staff_list %}
+          <tr>
+            <td><strong>{{ s.username }}</strong></td>
+            <td>{{ s.role_name.replace('_',' ')|title }}</td>
+            <td>{{ s.days_present }} / {{ s.total_working_days }}</td>
+            <td>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" name="present_ids" value="{{ s.user_id }}"
+                  {% if s.marked_today %}checked{% endif %}
+                  style="width:16px;height:16px;accent-color:#388e3c;">
+                <span style="font-size:12px;{% if s.marked_today %}color:#2e7d32;font-weight:600;{% endif %}">
+                  {% if s.marked_today %}✅ Present{% else %}☐ Mark Present{% endif %}
+                </span>
+              </label>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="color:#aaa;text-align:center;padding:16px;">No staff members. Add staff from College Admin panel.</td></tr>
+          {% endfor %}
+        </table>
+        {% if staff_list %}
+        <button type="submit" class="btn btn-purple">💾 Save Attendance for Today</button>
+        {% endif %}
+      </form>
+    </div>
+</div>
+</div>
+<script>
+function autoCancelOrders() {
+    if (!confirm('Auto-cancel all overdue pending orders?')) return;
+    fetch('/manager/orders/auto_cancel',{method:'POST'})
+        .then(r=>r.json()).then(d=>{alert(d.message);location.reload();});
+}
+function clearNotifs() {
+    fetch('/api/notifications/read',{method:'POST'}).then(()=>location.reload());
+}
+// Auto-refresh every 30s
+setTimeout(()=>location.reload(), 30000);
+</script>
+
+<!-- Top Items Line Graph -->
+<div style="max-width:1200px;margin:0 auto;padding:0 20px 20px">
+<div style="background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <h3 style="font-size:1rem;font-weight:600">📈 Most Purchased Items (Last 7 Days)</h3>
+    <div style="display:flex;gap:8px">
+      <button onclick="loadChart(7)" id="btn7" style="padding:4px 12px;border:1px solid #2563eb;border-radius:6px;font-size:.78rem;background:#2563eb;color:#fff;cursor:pointer">7 Days</button>
+      <button onclick="loadChart(14)" id="btn14" style="padding:4px 12px;border:1px solid #e2e8f0;border-radius:6px;font-size:.78rem;background:#fff;color:#374151;cursor:pointer">14 Days</button>
+      <button onclick="loadChart(30)" id="btn30" style="padding:4px 12px;border:1px solid #e2e8f0;border-radius:6px;font-size:.78rem;background:#fff;color:#374151;cursor:pointer">30 Days</button>
+    </div>
+  </div>
+  <canvas id="topItemsChart" height="90"></canvas>
+  <p id="chart-empty" style="text-align:center;color:#94a3b8;font-size:.85rem;display:none">No order data available yet for this period.</p>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+let chart = null;
+const COLORS = ['#2563eb','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2'];
+
+async function loadChart(days) {
+  // Update button styles
+  ['btn7','btn14','btn30'].forEach(id => {
+    const b = document.getElementById(id);
+    b.style.background = b.id === 'btn'+days ? '#2563eb' : '#fff';
+    b.style.color = b.id === 'btn'+days ? '#fff' : '#374151';
+    b.style.borderColor = b.id === 'btn'+days ? '#2563eb' : '#e2e8f0';
+  });
+  try {
+    const resp = await fetch('/api/manager/top_items?days='+days);
+    const data = await resp.json();
+    const items = data.items || [];
+    const daily = data.daily || {};
+    if (!items.length) {
+      document.getElementById('chart-empty').style.display='block';
+      document.getElementById('topItemsChart').style.display='none';
+      return;
+    }
+    document.getElementById('chart-empty').style.display='none';
+    document.getElementById('topItemsChart').style.display='block';
+    const labels = Object.keys(daily).sort();
+    const datasets = items.map((item, i) => ({
+      label: item,
+      data: labels.map(d => (daily[d] && daily[d][item]) ? daily[d][item] : 0),
+      borderColor: COLORS[i % COLORS.length],
+      backgroundColor: COLORS[i % COLORS.length] + '22',
+      tension: 0.4,
+      fill: false,
+      pointRadius: 4,
+    }));
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('topItemsChart'), {
+      type: 'line',
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+          x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+          y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { size: 11 } }, title: { display: true, text: 'Quantity Sold' } }
+        }
+      }
+    });
+  } catch(e) { console.error('Chart error:', e); }
+}
+loadChart(7);
+</script>
+</body>
+</html>

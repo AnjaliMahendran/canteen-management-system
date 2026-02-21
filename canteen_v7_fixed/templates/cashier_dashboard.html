@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cashier Dashboard - Campus Canteen</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:Arial,sans-serif;background:#f0f2f5;}
+        .navbar{background:linear-gradient(135deg,#e65100,#f57c00);color:white;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;}
+        .navbar h1{font-size:20px;}
+        .nav-links a{color:white;text-decoration:none;margin-left:15px;padding:7px 14px;border-radius:6px;font-size:13px;background:rgba(255,255,255,0.2);}
+        .nav-links a:hover{background:rgba(255,255,255,0.35);}
+        .container{max-width:1100px;margin:30px auto;padding:0 20px;}
+        .page-title{font-size:20px;font-weight:bold;color:#333;margin-bottom:20px;}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;}
+        .stat-card{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;border-top:4px solid #f57c00;}
+        .stat-card.green{border-top-color:#388e3c;}
+        .stat-card .num{font-size:30px;font-weight:bold;color:#333;}
+        .stat-card .label{font-size:12px;color:#888;margin-top:4px;}
+        .card{background:white;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:24px;}
+        .card h3{font-size:16px;color:#e65100;margin-bottom:16px;border-bottom:2px solid #f0f0f0;padding-bottom:10px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;}
+        th{background:#fff3e0;padding:10px 12px;text-align:left;color:#555;font-size:12px;text-transform:uppercase;}
+        td{padding:10px 12px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+        tr:hover td{background:#fafafa;}
+        .btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-orange{background:#f57c00;color:white;}
+        .btn-green{background:#388e3c;color:white;}
+        .btn-blue{background:#1976d2;color:white;}
+        .btn-gray{background:#ddd;color:#333;}
+        .btn-sm{padding:4px 10px;font-size:12px;}
+        .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;}
+        .badge-unpaid{background:#fff3e0;color:#e65100;}
+        .badge-paid{background:#e8f5e9;color:#2e7d32;}
+        .badge-pending{background:#fff3e0;color:#e65100;}
+        .badge-completed{background:#e8f5e9;color:#2e7d32;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;}
+        .modal-content{background:white;border-radius:12px;padding:24px;max-width:380px;margin:100px auto;}
+        .modal-content h3{margin-bottom:16px;}
+        .method-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+        .method-btn{padding:14px;border:2px solid #ddd;border-radius:8px;cursor:pointer;text-align:center;font-size:14px;font-weight:bold;background:white;}
+        .method-btn.selected{border-color:#f57c00;background:#fff3e0;color:#e65100;}
+        .amount-display{background:#e8f5e9;border-radius:8px;padding:14px;text-align:center;margin-bottom:16px;}
+        .amount-display .amt{font-size:28px;font-weight:bold;color:#2e7d32;}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>💰 Cashier Panel</h1>
+    <div class="nav-links">
+        <a href="/cashier/dashboard">🏠 Dashboard</a>
+        <a href="/cashier/offline_order" style="background:rgba(255,255,255,0.35);">🛒 Offline Order</a>
+        <a href="/cashier/history">📋 Payment History</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="page-title">💰 Payment Collection — Welcome, {{ user }}</div>
+
+    <div style="margin-bottom:20px;">
+        <a href="/cashier/offline_order" class="btn btn-orange" style="font-size:15px;padding:12px 24px;">
+            🛒 Bill Offline / Walk-in Customer
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="num">{{ unpaid_orders|length }}</div>
+            <div class="label">Unpaid Orders</div>
+        </div>
+        <div class="stat-card green">
+            <div class="num">{{ today_collected }}</div>
+            <div class="label">Payments Collected Today</div>
+        </div>
+        <div class="stat-card green">
+            <div class="num">₹{{ "%.0f"|format(today_revenue) }}</div>
+            <div class="label">Revenue Collected Today</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⏳ Unpaid Orders — Collect Payment</h3>
+        <table>
+            <tr><th>Token</th><th>Student</th><th>Order Time</th><th>Amount</th><th>Order Status</th><th>Actions</th></tr>
+            {% for o in unpaid_orders %}
+            <tr>
+                <td><strong style="font-size:16px;">#{{ o.token_number }}</strong></td>
+                <td>{{ o.username }}</td>
+                <td>{{ o.order_time[:16] if o.order_time else '-' }}</td>
+                <td><strong style="color:#2e7d32;font-size:15px;">₹{{ "%.2f"|format(o.total_amount) }}</strong></td>
+                <td><span class="badge badge-{{ o.status }}">{{ o.status.title() }}</span></td>
+                <td>
+                    <button onclick="collectPayment({{ o.id }}, {{ o.total_amount }})" class="btn btn-sm btn-green">💵 Collect Payment</button>
+                    <a href="/cashier/order/{{ o.id }}/bill" class="btn btn-sm btn-blue" target="_blank">🖨️ Bill</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px;">✅ No unpaid orders right now!</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+
+    <!-- Announcements -->
+    {% if announcements %}
+    <div class="card" style="border-left:4px solid #1976d2;">
+      <h3 style="color:#1976d2;">📢 Announcements <span style="font-size:13px;font-weight:400;color:#888;">({{ announcements|length }})</span></h3>
+      {% for a in announcements %}
+      <div style="padding:8px 0;border-bottom:1px solid #f5f5f5;{% if loop.last %}border-bottom:none;{% endif %}">
+        <div onclick="toggleAnn('ann_c_{{ a.id }}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;">
+          <strong style="font-size:14px;color:#333;">{{ a.title }}</strong>
+          <span id="ann_c_{{ a.id }}_icon" style="color:#1976d2;font-size:13px;margin-left:8px;">▼</span>
+        </div>
+        <div id="ann_c_{{ a.id }}" style="display:none;margin-top:4px;">
+          <p style="font-size:13px;color:#555;margin-top:3px;">{{ a.message }}</p>
+          <span style="font-size:11px;color:#aaa;">{{ a.created_at[:16] if a.created_at else '' }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <script>
+    function toggleAnn(id){
+      var el=document.getElementById(id);
+      var icon=document.getElementById(id+'_icon');
+      if(el.style.display==='none'){el.style.display='block';icon.textContent='▲';}
+      else{el.style.display='none';icon.textContent='▼';}
+    }
+    </script>
+    {% endif %}
+
+    <!-- Cashier Self-Attendance -->
+    <div class="card">
+      <h3>📅 My Attendance</h3>
+      {% if my_att %}
+      <p style="font-size:14px;margin-bottom:12px;">Days Present: <strong>{{ my_att.days_present }}</strong> / {{ my_att.total_working_days }}
+      {% if my_att.total_working_days > 0 %}
+        — <strong style="color:{% if my_att.days_present*100//my_att.total_working_days >= 75 %}#2e7d32{% else %}#e65100{% endif %};">
+          {{ (my_att.days_present*100//my_att.total_working_days) }}%
+        </strong>
+      {% endif %}
+      </p>
+      {% endif %}
+      {% if marked_today %}
+        <p style="color:#2e7d32;font-weight:600;">✅ You have already marked attendance for today.</p>
+      {% else %}
+        <form method="post" action="/cashier/attendance/mark">
+          <input type="hidden" name="work_date" value="{{ now_date }}">
+          <button type="submit" class="btn btn-green">✅ Mark My Attendance for Today</button>
+        </form>
+      {% endif %}
+    </div>
+<!-- Payment Modal -->
+<div class="modal" id="payModal">
+    <div class="modal-content">
+        <h3>💵 Collect Payment</h3>
+        <div class="amount-display">
+            <div class="amt" id="payAmount">₹0</div>
+            <div style="font-size:12px;color:#888;margin-top:4px;">Amount to Collect</div>
+        </div>
+        <form id="payForm" method="POST">
+            <input type="hidden" name="method" id="payMethod" value="cash">
+            <div style="font-size:12px;font-weight:bold;color:#666;text-transform:uppercase;margin-bottom:10px;">Payment Method</div>
+            <div class="method-btns">
+                <div class="method-btn selected" onclick="selectMethod('cash',this)">💵 Cash</div>
+                <div class="method-btn" onclick="selectMethod('upi',this)">📱 UPI</div>
+                <div class="method-btn" onclick="selectMethod('card',this)">💳 Card</div>
+                <div class="method-btn" onclick="selectMethod('wallet',this)">👛 Wallet</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn btn-green" style="flex:1;">✅ Confirm Payment</button>
+                <button type="button" onclick="document.getElementById('payModal').style.display='none'" class="btn btn-gray">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function collectPayment(orderId, amount) {
+    document.getElementById('payForm').action = '/cashier/order/' + orderId + '/pay';
+    document.getElementById('payAmount').textContent = '₹' + amount.toFixed(2);
+    document.getElementById('payMethod').value = 'cash';
+    document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.method-btn')[0].classList.add('selected');
+    document.getElementById('payModal').style.display = 'block';
+}
+function selectMethod(method, el) {
+    document.getElementById('payMethod').value = method;
+    document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+}
+window.onclick = function(e) {
+    if (e.target === document.getElementById('payModal'))
+        document.getElementById('payModal').style.display = 'none';
+}
+</script>
+</body>
+</html>

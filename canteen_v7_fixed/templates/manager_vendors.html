@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vendor Requests - Canteen Manager</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:Arial,sans-serif;background:#f0f2f5;}
+        .navbar{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:white;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;}
+        .navbar h1{font-size:20px;}
+        .nav-links a{color:white;text-decoration:none;margin-left:12px;padding:7px 13px;border-radius:6px;font-size:13px;background:rgba(255,255,255,0.15);}
+        .nav-links a:hover{background:rgba(255,255,255,0.3);}
+        .container{max-width:1150px;margin:30px auto;padding:0 20px;}
+        .page-title{font-size:20px;font-weight:bold;color:#333;margin-bottom:20px;}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px;}
+        .stat-card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;border-top:4px solid #7b1fa2;}
+        .stat-card.orange{border-top-color:#f57c00;}.stat-card.green{border-top-color:#388e3c;}.stat-card.blue{border-top-color:#1976d2;}
+        .stat-card .num{font-size:28px;font-weight:bold;color:#333;}.stat-card .label{font-size:12px;color:#888;margin-top:4px;}
+        .card{background:white;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:24px;}
+        .card h3{font-size:16px;color:#4a148c;margin-bottom:16px;border-bottom:2px solid #f0f0f0;padding-bottom:10px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;}
+        th{background:#f5f5f5;padding:10px 12px;text-align:left;color:#555;font-size:12px;text-transform:uppercase;}
+        td{padding:10px 12px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+        tr:hover td{background:#fafafa;}
+        .btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-purple{background:#7b1fa2;color:white;}.btn-red{background:#d32f2f;color:white;}.btn-sm{padding:4px 10px;font-size:12px;}
+        .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;}
+        .badge-pending_admin{background:#e8eaf6;color:#3949ab;}
+        .badge-admin_approved{background:#e8f5e9;color:#2e7d32;}
+        .badge-rejected_admin{background:#fce4ec;color:#880e4f;}
+        .badge-vendor_delivering{background:#fff3e0;color:#e65100;}
+        .badge-fulfilled{background:#e3f2fd;color:#0d47a1;}
+        .filter-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+        .filter-tab{padding:7px 16px;border-radius:20px;border:2px solid #ddd;background:white;cursor:pointer;font-size:13px;text-decoration:none;color:#555;}
+        .filter-tab.active{border-color:#7b1fa2;background:#7b1fa2;color:white;}
+        .form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+        .form-group{display:flex;flex-direction:column;gap:4px;}
+        .form-group label{font-size:11px;font-weight:bold;color:#666;text-transform:uppercase;}
+        .form-group input,.form-group select{padding:8px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;}
+        .info-box{background:#e8eaf6;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#3949ab;border-left:4px solid #3f51b5;}
+        .cost-tag{background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>👨‍🍳 Canteen Manager Panel</h1>
+    <div class="nav-links">
+        <a href="/manager/dashboard">🏠 Dashboard</a>
+        <a href="/manager/menu">🍽️ Menu</a>
+        <a href="/manager/orders">📋 Orders</a>
+        <a href="/manager/inventory">📦 Inventory</a>
+        <a href="/manager/vendors">🚚 Vendors</a>
+        <a href="/manager/reports">📊 Reports</a>
+        <a href="/manager/feedback">💬 Feedback</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="page-title">🚚 Vendor Request Management</div>
+
+    <div class="info-box">
+        📋 <strong>Workflow:</strong> You create requests → <strong>College Admin reviews & approves</strong> → Vendor receives the approved request → Vendor delivers & marks fulfilled with payment details.
+        <br>You can only delete requests that are still <em>Pending Admin</em> review.
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card orange">
+            <div class="num">{{ pending_count }}</div>
+            <div class="label">Pending Admin Review</div>
+        </div>
+        <div class="stat-card green">
+            <div class="num">{{ approved_count }}</div>
+            <div class="label">Admin Approved</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="num">{{ fulfilled_count }}</div>
+            <div class="label">Fulfilled</div>
+        </div>
+        <div class="stat-card">
+            <div class="num">₹{{ "%.0f"|format(total_cost) }}</div>
+            <div class="label">Total Fulfilled Cost</div>
+        </div>
+    </div>
+
+    <!-- Create New Request -->
+    <div class="card">
+        <h3>➕ Send Vendor Request to Admin</h3>
+        <form action="/manager/vendors/add" method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input name="item_name" placeholder="e.g. Rice" required style="width:150px;">
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input name="quantity" type="number" placeholder="50" required style="width:90px;">
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select name="unit" style="width:90px;">
+                        <option>kg</option><option>pcs</option><option>ltr</option>
+                        <option>gm</option><option>ml</option><option>box</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Est. Cost (₹)</label>
+                    <input name="estimated_cost" type="number" step="0.01" placeholder="500" style="width:110px;">
+                </div>
+                <div class="form-group">
+                    <label>Preferred Vendor</label>
+                    <input name="vendor_name" placeholder="e.g. Sri Traders" style="width:150px;">
+                </div>
+                <div class="form-group">
+                    <label>Notes for Admin</label>
+                    <input name="notes" placeholder="Urgency, reason, etc." style="width:200px;">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-purple">📤 Send to Admin</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <a href="/manager/vendors?status=all"             class="filter-tab {% if status_filter=='all' %}active{% endif %}">All</a>
+        <a href="/manager/vendors?status=pending_admin"   class="filter-tab {% if status_filter=='pending_admin' %}active{% endif %}">⏳ Pending Admin</a>
+        <a href="/manager/vendors?status=admin_approved"  class="filter-tab {% if status_filter=='admin_approved' %}active{% endif %}">✅ Approved</a>
+        <a href="/manager/vendors?status=rejected_admin"  class="filter-tab {% if status_filter=='rejected_admin' %}active{% endif %}">❌ Rejected</a>
+        <a href="/manager/vendors?status=vendor_delivering" class="filter-tab {% if status_filter=='vendor_delivering' %}active{% endif %}">🚚 Delivering</a>
+        <a href="/manager/vendors?status=fulfilled"       class="filter-tab {% if status_filter=='fulfilled' %}active{% endif %}">📦 Fulfilled</a>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="card">
+        <h3>📋 Vendor Requests ({{ requests|length }})</h3>
+        <table>
+            <tr>
+                <th>Item</th><th>Qty / Unit</th><th>Est. Cost</th>
+                <th>Preferred Vendor</th><th>Notes</th><th>Status</th>
+                <th>Admin Note</th><th>Payment</th><th>Requested</th><th>Actions</th>
+            </tr>
+            {% for r in requests %}
+            <tr>
+                <td><strong>{{ r.item_name }}</strong></td>
+                <td>{{ r.quantity_requested }} {{ r.unit }}</td>
+                <td><span class="cost-tag">₹{{ "%.0f"|format(r.estimated_cost or 0) }}</span></td>
+                <td>{{ r.vendor_name or '-' }}</td>
+                <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ r.notes }}">{{ r.notes or '-' }}</td>
+                <td>
+                    <span class="badge badge-{{ r.status }}">
+                        {% if r.status=='pending_admin' %}⏳ Pending Admin
+                        {% elif r.status=='admin_approved' %}✅ Admin Approved
+                        {% elif r.status=='rejected_admin' %}❌ Admin Rejected
+                        {% elif r.status=='vendor_delivering' %}🚚 Vendor Delivering
+                        {% elif r.status=='fulfilled' %}📦 Fulfilled
+                        {% else %}{{ r.status }}{% endif %}
+                    </span>
+                </td>
+                <td style="font-size:12px;color:{% if r.status=='rejected_admin' %}#c62828{% else %}#2e7d32{% endif %};">
+                    {{ r.admin_note or '-' }}
+                </td>
+                <td style="font-size:12px;">
+                    {% if r.status=='fulfilled' %}
+                        <span style="color:#2e7d32;font-weight:bold;">₹{{ "%.0f"|format(r.payment_amount or 0) }}</span>
+                        <br><span style="color:#888;">{{ r.payment_method or '' }}</span>
+                    {% else %}-{% endif %}
+                </td>
+                <td style="font-size:12px;color:#888;">{{ r.requested_at[:10] if r.requested_at else '-' }}</td>
+                <td>
+                    {% if r.status in ('pending_admin', 'rejected_admin') %}
+                    <form action="/manager/vendors/{{ r.id }}/delete" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-red" onclick="return confirm('Delete this request?')">🗑️ Delete</button>
+                    </form>
+                    {% else %}
+                    <span style="color:#aaa;font-size:12px;">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="10" style="text-align:center;color:#aaa;padding:30px;">No vendor requests found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

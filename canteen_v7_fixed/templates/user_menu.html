@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Campus Canteen</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:#f4f6f8;min-height:100vh;padding:20px 20px 130px;font-family:Arial,sans-serif;}
+        .menu-container{max-width:1200px;margin:0 auto;}
+        .header{background:white;padding:18px 25px;border-radius:14px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+        .header-left h1{margin:0;font-size:20px;color:#333;}
+        .header-left p{margin:4px 0 0;color:#888;font-size:13px;}
+        .header-right{display:flex;gap:10px;align-items:center;}
+        .btn-logout{background:#f44336;color:white;padding:9px 18px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-change{background:#FF9800;color:white;padding:9px 18px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        /* Canteen selection */
+        .canteen-select-title{text-align:center;font-size:20px;font-weight:bold;color:#333;margin-bottom:20px;}
+        .canteen-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-bottom:32px;}
+        .canteen-card{background:white;border-radius:16px;padding:28px 24px;box-shadow:0 2px 12px rgba(0,0,0,0.09);text-align:center;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+        .canteen-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,0.14);}
+        .c1{border-top:5px solid #3f51b5;}
+        .c2{border-top:5px solid #009688;}
+        .c3{border-top:5px solid #ff5722;}
+        .canteen-card .cicon{font-size:44px;margin-bottom:12px;}
+        .canteen-card h3{font-size:17px;color:#222;margin-bottom:6px;}
+        .canteen-card .cloc{font-size:13px;color:#888;margin-bottom:18px;}
+        .c1 .cbtn{background:#3f51b5;}
+        .c2 .cbtn{background:#009688;}
+        .c3 .cbtn{background:#ff5722;}
+        .cbtn{color:white;padding:11px 0;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;width:100%;display:block;}
+        /* Selected canteen bar */
+        .selected-bar{background:white;padding:12px 20px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.07);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+        .selected-bar strong{font-size:15px;color:#333;}
+        /* Category tabs */
+        .cat-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+        .cat-tab{padding:7px 16px;border-radius:20px;border:2px solid #ddd;background:white;cursor:pointer;font-size:13px;font-weight:bold;color:#555;}
+        .cat-tab.active{border-color:#4CAF50;background:#4CAF50;color:white;}
+        /* Menu grid */
+        .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-bottom:20px;}
+        .menu-item{background:white;padding:20px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.07);transition:transform 0.2s,box-shadow 0.2s;position:relative;}
+        .menu-item:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,0.12);}
+        .menu-item.out-of-stock{opacity:0.55;pointer-events:none;}
+        .menu-item h3{color:#333;margin:0 0 4px;font-size:15px;}
+        .item-category{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+        .price{color:#4CAF50;font-size:22px;font-weight:bold;margin:6px 0;}
+        .description{color:#777;font-size:13px;margin-bottom:10px;line-height:1.5;}
+        .stock-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:10px;}
+        .stock-ok{background:#e8f5e9;color:#2e7d32;}.stock-low{background:#fff3e0;color:#e65100;}.stock-out{background:#fce4ec;color:#c62828;}
+        .out-label{position:absolute;top:12px;right:12px;background:#d32f2f;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold;}
+        .qty-controls{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:10px;}
+        .qty-btn{width:38px;height:38px;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;color:white;}
+        .qty-minus{background:#ff5722;}.qty-plus{background:#4CAF50;}
+        .qty-input{width:55px;text-align:center;padding:8px 5px;font-size:16px;font-weight:bold;border:2px solid #e0e0e0;border-radius:8px;}
+        /* Cart Bar */
+        .cart-bar{position:fixed;bottom:0;left:0;right:0;background:white;padding:14px 25px;box-shadow:0 -4px 20px rgba(0,0,0,0.12);z-index:1000;}
+        .cart-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+        .cart-summary{font-size:16px;font-weight:bold;color:#333;}
+        .cart-btns{display:flex;gap:10px;}
+        .btn-nav{padding:12px 20px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;color:white;}
+        .btn-myorders{background:#FF9800;}.btn-feedback{background:#2196F3;}.btn-place{background:#4CAF50;font-size:15px;padding:12px 25px;}
+        /* Order tracker */
+        .order-tracker{background:white;border-radius:14px;padding:16px 20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,0.08);display:none;}
+        .order-tracker h4{font-size:14px;color:#333;margin-bottom:10px;}
+        .tracker-row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+        .countdown-box{text-align:center;padding:10px 20px;border-radius:10px;background:#e8f5e9;min-width:120px;}
+        .countdown-box.warning{background:#fff3e0;}.countdown-box.urgent{background:#fce4ec;animation:pulse 1s infinite;}
+        .countdown-num{font-size:26px;font-weight:bold;color:#2e7d32;}
+        .countdown-box.warning .countdown-num{color:#e65100;}.countdown-box.urgent .countdown-num{color:#c62828;}
+        .countdown-label{font-size:11px;color:#888;}
+        .progress-wrap{flex:1;height:10px;background:#e0e0e0;border-radius:5px;overflow:hidden;}
+        .progress-fill{height:100%;border-radius:5px;transition:width 1s linear,background 0.5s;}
+        .token-chip{background:#4CAF50;color:white;padding:8px 18px;border-radius:8px;font-size:18px;font-weight:bold;}
+        /* Notifications */
+        .notif-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:340px;}
+        .notif{color:white;padding:14px 18px;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.25);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;animation:slideIn 0.35s ease;font-size:14px;line-height:1.4;}
+        .notif.type-info{background:#1976D2;}.notif.type-warning{background:#F57C00;}.notif.type-urgent{background:#D32F2F;animation:slideIn 0.35s ease,pulse 1s infinite;}.notif.type-success{background:#388E3C;}.notif.type-error{background:#9C27B0;}
+        .notif-close{background:none;border:none;color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;padding:0;line-height:1;}
+        @keyframes slideIn{from{transform:translateX(400px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+        @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.02);}}
+        /* Receipt Modal */
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:5000;align-items:center;justify-content:center;padding:20px;}
+        .modal-box{background:white;padding:30px;border-radius:16px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;}
+        .receipt-header{text-align:center;border-bottom:2px dashed #ccc;padding-bottom:16px;margin-bottom:16px;}
+        .receipt-header h2{margin:0 0 5px;color:#333;}
+        .token-display{background:linear-gradient(135deg,#4CAF50,#45a049);color:white;padding:18px;border-radius:10px;font-size:30px;font-weight:bold;text-align:center;margin:16px 0;letter-spacing:2px;}
+        .receipt-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px;}
+        .receipt-total{display:flex;justify-content:space-between;font-size:20px;font-weight:bold;margin-top:14px;padding-top:14px;border-top:2px solid #333;}
+        .receipt-note{text-align:center;margin-top:14px;color:#666;font-size:13px;background:#fff8e1;padding:10px;border-radius:8px;}
+        .btn-close-modal{width:100%;margin-top:16px;padding:14px;background:#4CAF50;color:white;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;}
+        .empty-menu{text-align:center;padding:60px 20px;color:#aaa;font-size:15px;grid-column:1/-1;}
+    </style>
+</head>
+<body>
+{% if announcements %}
+<div style="background:#e3f2fd;border:1px solid #90caf9;border-radius:8px;padding:12px 16px;margin-bottom:16px;max-width:1200px;margin-left:auto;margin-right:auto;">
+  <strong style="color:#1565c0;font-size:13px;">📢 Announcements ({{ announcements|length }})</strong>
+  {% for a in announcements %}
+  <div style="margin-top:6px;padding-top:6px;{% if not loop.first %}border-top:1px solid #bbdefb;{% endif %}">
+    <div onclick="toggleAnn('ann_u_{{ a.id }}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;color:#1a237e;">{{ a.title }}</strong>
+      <span id="ann_u_{{ a.id }}_icon" style="color:#1565c0;font-size:14px;margin-left:8px;">▼</span>
+    </div>
+    <div id="ann_u_{{ a.id }}" style="display:none;margin-top:4px;">
+      <p style="font-size:12px;color:#444;margin-top:2px;">{{ a.message }}</p>
+      <span style="font-size:11px;color:#aaa;">{{ a.created_at[:16] if a.created_at else '' }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<script>
+function toggleAnn(id){
+  var el=document.getElementById(id);
+  var icon=document.getElementById(id+'_icon');
+  if(el.style.display==='none'){el.style.display='block';icon.textContent='▲';}
+  else{el.style.display='none';icon.textContent='▼';}
+}
+</script>
+{% endif %}
+
+<div class="menu-container">
+    <div class="header">
+        <div class="header-left">
+            <h1>🍽️ Welcome, {{ user }}!</h1>
+            <p>
+              {% if selected_canteen %}
+                Ordering from <strong>{{ selected_canteen.name }}</strong> — auto-cancels in {{ cancel_timeout }} min if uncollected
+              {% else %}
+                Select a canteen below to view its menu and place an order
+              {% endif %}
+            </p>
+        </div>
+        <div class="header-right">
+            {% if selected_cid %}
+            <a href="/user/menu" class="btn-change">🔄 Change Canteen</a>
+            {% endif %}
+            <a href="/logout" class="btn-logout">🚪 Logout</a>
+        </div>
+    </div>
+
+    {% if not selected_cid %}
+    <!-- ════════════ STEP 1: CANTEEN SELECTION ════════════ -->
+    <div class="canteen-select-title">🏪 Choose Your Canteen</div>
+    <div class="canteen-cards">
+        {% for c in canteens %}
+        <a href="/user/menu?canteen_id={{ c.id }}" class="canteen-card c{{ loop.index }}" style="display:block;">
+            <div class="cicon">{% if loop.index==1 %}🏠{% elif loop.index==2 %}🔬{% else %}⚽{% endif %}</div>
+            <h3>{{ c.name }}</h3>
+            <div class="cloc">📍 {{ c.location or 'Campus' }}</div>
+            <div class="cbtn">View Menu →</div>
+        </a>
+        {% endfor %}
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-nav btn-myorders" onclick="window.location.href='/user/my_orders'" style="padding:12px 24px;">📋 My Orders</button>
+        <button class="btn-nav btn-feedback" onclick="window.location.href='/user/feedback'" style="padding:12px 24px;">⭐ Feedback</button>
+    </div>
+
+    {% else %}
+    <!-- ════════════ STEP 2: CANTEEN MENU ════════════ -->
+    <!-- Active Order Tracker -->
+    <div class="order-tracker" id="orderTracker">
+        <h4>⏱️ Active Order — Token: <span id="trackerToken" class="token-chip">--</span></h4>
+        <div class="tracker-row">
+            <div class="countdown-box" id="countdownBox">
+                <div class="countdown-num" id="countdownNum">--:--</div>
+                <div class="countdown-label">Time to collect</div>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-fill" id="progressFill" style="width:100%;background:#4CAF50;"></div>
+            </div>
+            <span id="trackerStatus" style="font-size:13px;font-weight:bold;color:#555;white-space:nowrap;"></span>
+        </div>
+    </div>
+
+    <div class="selected-bar">
+        <div>
+            <strong>🍽️ {{ selected_canteen.name if selected_canteen else 'Menu' }}</strong>
+            <span style="margin-left:12px;color:#888;">📍 {{ selected_canteen.location if selected_canteen else '' }}</span>
+        </div>
+        <span style="font-size:13px;color:#888;">{{ menu_items|length }} items available</span>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="cat-tabs" id="catTabs">
+        <div class="cat-tab active" onclick="filterCat('all',this)">All Items</div>
+        {% set cats = namespace(seen=[]) %}
+        {% for item in menu_items %}
+            {% if item.category and item.category not in cats.seen %}
+                {% set _ = cats.seen.append(item.category) %}
+                <div class="cat-tab" onclick="filterCat('{{ item.category }}',this)">{{ item.category }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+        {% for item in menu_items %}
+        {% set out = item.quantity == 0 or not item.available %}
+        <div class="menu-item {% if out %}out-of-stock{% endif %}"
+             data-item-id="{{ item.id }}" data-price="{{ item.price }}"
+             data-qty="{{ item.quantity }}" data-available="{{ 1 if item.available else 0 }}"
+             data-category="{{ item.category or 'General' }}">
+            {% if out %}<span class="out-label">Out of Stock</span>{% endif %}
+            <div class="item-category">{{ item.category or 'General' }}</div>
+            <h3>{{ item.item_name }}</h3>
+            <div class="price">₹{{ item.price }}</div>
+            <div class="description">{{ item.description or 'Freshly prepared for you' }}</div>
+            <div>
+                {% if not item.available %}<span class="stock-badge stock-out">❌ Unavailable</span>
+                {% elif item.quantity == 0 %}<span class="stock-badge stock-out">❌ Out of Stock</span>
+                {% elif item.quantity <= 5 %}<span class="stock-badge stock-low">⚠️ Only {{ item.quantity }} left</span>
+                {% else %}<span class="stock-badge stock-ok">✅ {{ item.quantity }} available</span>
+                {% endif %}
+            </div>
+            {% if not out %}
+            <div class="qty-controls">
+                <button class="qty-btn qty-minus" onclick="changeQty({{ item.id }}, -1)">−</button>
+                <input type="number" class="qty-input" id="qty-{{ item.id }}" value="0" min="0" max="{{ item.quantity }}" readonly>
+                <button class="qty-btn qty-plus" onclick="changeQty({{ item.id }}, 1)">+</button>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="empty-menu">
+            <div style="font-size:48px;margin-bottom:12px;">🍽️</div>
+            <p>No items currently available at this canteen.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Cart Bar -->
+    <div class="cart-bar">
+        <div class="cart-inner">
+            <div class="cart-summary">🛒 <span id="cartCount">0 items</span> &nbsp;|&nbsp; <span id="cartTotal">₹0</span></div>
+            <div class="cart-btns">
+                <button class="btn-nav btn-myorders" onclick="window.location.href='/user/my_orders'">📋 My Orders</button>
+                <button class="btn-nav btn-feedback" onclick="window.location.href='/user/feedback'">⭐ Feedback</button>
+                <button class="btn-nav btn-place" onclick="placeOrder()">Place Order →</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="notif-container" id="notifContainer"></div>
+
+<!-- Receipt Modal -->
+<div class="modal-overlay" id="receiptModal">
+    <div class="modal-box">
+        <div class="receipt-header">
+            <h2>🧾 Order Placed!</h2>
+            <div style="color:#888;font-size:13px;" id="receiptTime"></div>
+        </div>
+        <div class="token-display" id="tokenDisplay"></div>
+        <div id="receiptItems"></div>
+        <div class="receipt-total"><span>Total</span><span id="receiptTotal"></span></div>
+        <div class="receipt-note" id="receiptNote"></div>
+        <button class="btn-close-modal" onclick="closeModal()">✓ Start Timer</button>
+    </div>
+</div>
+
+<script>
+let cart = {}, notifId = 0, activeOrderId = null, countdownInterval = null;
+const CANCEL_TIMEOUT_SEC = {{ cancel_timeout }} * 60;
+const SELECTED_CID = "{{ selected_cid or '' }}";
+
+function filterCat(cat, el) {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.style.display = (cat==='all' || item.dataset.category===cat) ? '' : 'none';
+    });
+}
+
+function changeQty(itemId, delta) {
+    const input = document.getElementById('qty-' + itemId);
+    const card  = document.querySelector(`[data-item-id="${itemId}"]`);
+    const maxQ  = parseInt(card.dataset.qty || 99);
+    const newVal = Math.min(maxQ, Math.max(0, parseInt(input.value||0) + delta));
+    input.value = newVal;
+    const price = parseFloat(card.dataset.price);
+    if (newVal > 0) cart[itemId] = {quantity:newVal, price};
+    else delete cart[itemId];
+    updateCartBar();
+}
+function updateCartBar() {
+    let count=0, total=0;
+    for (let id in cart) { count+=cart[id].quantity; total+=cart[id].quantity*cart[id].price; }
+    document.getElementById('cartCount').textContent = count + (count===1?' item':' items');
+    document.getElementById('cartTotal').textContent = '₹'+total.toFixed(2);
+}
+
+function showNotif(message, type='info', duration=5000) {
+    const container = document.getElementById('notifContainer');
+    const id = ++notifId;
+    const icons = {info:'ℹ️', warning:'⚠️', urgent:'🚨', success:'✅', error:'❌'};
+    const div = document.createElement('div');
+    div.className = `notif type-${type}`; div.id = 'notif-'+id;
+    div.innerHTML = `<span>${icons[type]||'ℹ️'} ${message}</span><button class="notif-close" onclick="removeNotif(${id})">✕</button>`;
+    container.appendChild(div);
+    if (duration>0) setTimeout(()=>removeNotif(id), duration);
+    return id;
+}
+function removeNotif(id) { const el=document.getElementById('notif-'+id); if(el) el.remove(); }
+
+async function placeOrder() {
+    const items = Object.entries(cart).map(([item_id,v])=>({item_id:parseInt(item_id),quantity:v.quantity,price:v.price}));
+    if (!items.length) { showNotif('🛒 Your cart is empty! Add items first.','warning',4000); return; }
+    try {
+        const resp = await fetch('/user/place_order', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({items})
+        });
+        const data = await resp.json();
+        if (data.error) { showNotif('❌ '+data.error,'error',6000); return; }
+        cart = {};
+        document.querySelectorAll('.qty-input').forEach(i=>i.value=0);
+        updateCartBar();
+        showReceipt(data);
+        activeOrderId = data.order_id;
+        startCountdown(activeOrderId);
+    } catch(e) { showNotif('❌ Network error. Try again.','error',5000); }
+}
+function showReceipt(data) {
+    document.getElementById('tokenDisplay').textContent = '🎫 Token #' + data.token_number;
+    document.getElementById('receiptTime').textContent = new Date().toLocaleString();
+    document.getElementById('receiptItems').innerHTML = (data.order_details||data.items||[]).map(i=>
+        `<div class="receipt-item"><span>${i.item_name} × ${i.quantity}</span><span>₹${(i.price*i.quantity).toFixed(2)}</span></div>`
+    ).join('');
+    document.getElementById('receiptTotal').textContent = '₹' + data.total_amount.toFixed(2);
+    document.getElementById('receiptNote').textContent = `⏰ Please collect within ${CANCEL_TIMEOUT_SEC/60} minutes or your order will be auto-cancelled.`;
+    const modal = document.getElementById('receiptModal');
+    modal.style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('receiptModal').style.display = 'none';
+    document.getElementById('orderTracker').style.display = 'block';
+}
+
+function startCountdown(orderId) {
+    if (countdownInterval) clearInterval(countdownInterval);
+    let remainingSec = CANCEL_TIMEOUT_SEC;
+    async function tick() {
+        try {
+            const resp = await fetch('/api/order_alert/'+orderId);
+            const d = await resp.json();
+            if (d.error) { stopCountdown(); return; }
+            remainingSec = d.remaining_sec;
+            document.getElementById('trackerToken').textContent = '#'+d.token_number;
+            document.getElementById('trackerStatus').textContent = d.payment_status==='paid'?'✅ PAID':'⏳ Pending Payment';
+            updateCountdownDisplay(remainingSec, d.percent);
+            if (d.urgent && !d._urgentShown) { showNotif(`🚨 URGENT: Only ${Math.ceil(remainingSec)}s left!`,'urgent',0); d._urgentShown=true; }
+            else if (d.warning && !d._warnShown) { showNotif('⚠️ Less than 1 minute to collect!','warning',8000); d._warnShown=true; }
+            if (d.cancelled) { showNotif('❌ Your order was auto-cancelled.','urgent',0); stopCountdown(); return; }
+            if (d.payment_status==='paid') { showNotif('✅ Payment confirmed! Please collect.','success',8000); }
+        } catch(e){}
+    }
+    function updateCountdownDisplay(sec, pct) {
+        const min = Math.floor(sec/60), s = sec%60;
+        const box = document.getElementById('countdownBox');
+        document.getElementById('countdownNum').textContent = `${min}:${String(s).padStart(2,'0')}`;
+        const fill = document.getElementById('progressFill');
+        fill.style.width = pct+'%';
+        if (sec <= 30) { box.className='countdown-box urgent'; fill.style.background='#d32f2f'; }
+        else if (sec <= 60) { box.className='countdown-box warning'; fill.style.background='#f57c00'; }
+        else { box.className='countdown-box'; fill.style.background='#4CAF50'; }
+    }
+    function localTick() {
+        if (remainingSec > 0) { remainingSec--; updateCountdownDisplay(remainingSec, (remainingSec/CANCEL_TIMEOUT_SEC)*100); }
+    }
+    tick();
+    countdownInterval = setInterval(localTick, 1000);
+    setInterval(tick, 30000);
+}
+function stopCountdown() {
+    if (countdownInterval) clearInterval(countdownInterval);
+    document.getElementById('orderTracker').style.display='none';
+}
+
+async function checkMenuUpdates() {
+    if (!SELECTED_CID) return;
+    try {
+        const resp = await fetch('/api/menu_updates?canteen_id='+SELECTED_CID);
+        const data = await resp.json();
+        const grid = document.getElementById('menuGrid');
+        if (!grid) return;
+        data.items.forEach(item => {
+            const existing = document.querySelector(`[data-item-id="${item.id}"]`);
+            if (existing) {
+                const wasOut = existing.classList.contains('out-of-stock');
+                const nowOut = !item.available || item.quantity === 0;
+                if (!wasOut && nowOut) {
+                    showNotif(`⚠️ "${item.item_name}" is now unavailable.`, 'warning', 6000);
+                    existing.classList.add('out-of-stock');
+                    const badge = existing.querySelector('.stock-badge');
+                    if (badge) { badge.className='stock-badge stock-out'; badge.textContent='❌ Out of Stock'; }
+                    delete cart[item.id]; updateCartBar();
+                } else if (wasOut && !nowOut) {
+                    showNotif(`✅ "${item.item_name}" is back in stock!`, 'success', 6000);
+                    existing.classList.remove('out-of-stock');
+                } else if (!nowOut) {
+                    const badge = existing.querySelector('.stock-badge');
+                    if (badge) {
+                        if (item.quantity <= 5) { badge.className='stock-badge stock-low'; badge.textContent=`⚠️ Only ${item.quantity} left`; }
+                        else { badge.className='stock-badge stock-ok'; badge.textContent=`✅ ${item.quantity} available`; }
+                        existing.dataset.qty=item.quantity;
+                        const inp=existing.querySelector('.qty-input'); if(inp) inp.max=item.quantity;
+                    }
+                }
+            }
+        });
+    } catch(e){}
+}
+
+async function pollServerNotifs() {
+    try {
+        const resp = await fetch('/api/notifications');
+        const data = await resp.json();
+        data.notifications.forEach(n => { showNotif(n.message, n.type, n.type==='urgent'?0:7000); });
+        if (data.notifications.length > 0) fetch('/api/notifications/read',{method:'POST'});
+    } catch(e){}
+}
+
+if (SELECTED_CID) {
+    setInterval(checkMenuUpdates, 8000);
+    setInterval(pollServerNotifs, 15000);
+    pollServerNotifs();
+    updateCartBar();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login - Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 50px 40px;
+            max-width: 440px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+        .logo { font-size: 54px; margin-bottom: 10px; }
+        h1 { font-size: 22px; color: #1a1a2e; margin-bottom: 5px; }
+        .tagline { color: #999; font-size: 13px; margin-bottom: 35px; }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #bbb;
+            margin-bottom: 14px;
+        }
+
+        .choice-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            padding: 20px 22px;
+            border: 2.5px solid transparent;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            text-decoration: none;
+        }
+
+        .choice-btn .icon { font-size: 36px; flex-shrink: 0; }
+        .choice-btn .text .title { display: block; font-size: 16px; }
+        .choice-btn .text .sub { display: block; font-size: 12px; font-weight: normal; margin-top: 3px; }
+
+        .btn-student {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border-color: #a5d6a7;
+            color: #1b5e20;
+        }
+        .btn-student:hover { background: linear-gradient(135deg, #c8e6c9, #e8f5e9); color: #1b5e20; }
+        .btn-student .text .sub { color: #4CAF50; }
+
+        .btn-staff {
+            background: linear-gradient(135deg, #e3f2fd, #e8f0fe);
+            border-color: #90caf9;
+            color: #0d47a1;
+        }
+        .btn-staff:hover { background: linear-gradient(135deg, #bbdefb, #e3f2fd); color: #0d47a1; }
+        .btn-staff .text .sub { color: #2196F3; }
+
+        .divider { border: none; border-top: 1px solid #f0f0f0; margin: 22px 0; }
+
+        .register-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .reg-link {
+            flex: 1;
+            display: block;
+            padding: 11px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .reg-link:hover { transform: translateY(-2px); text-decoration: none; }
+        .reg-student { background: #f1f8e9; color: #2e7d32; border: 2px solid #c8e6c9; }
+        .reg-student:hover { background: #e8f5e9; color: #2e7d32; }
+        .reg-staff { background: #e3f2fd; color: #0d47a1; border: 2px solid #90caf9; }
+        .reg-staff:hover { background: #bbdefb; color: #0d47a1; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #aaa;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">👤</div>
+        <h1>User Login</h1>
+        <p class="tagline">Select your user type to continue</p>
+
+        <div class="section-label">I am a...</div>
+
+        <a href="/login/student" class="choice-btn btn-student">
+            <span class="icon">🎓</span>
+            <span class="text">
+                <span class="title">Student</span>
+                <span class="sub">Login with your CB.PS. enrollment ID</span>
+            </span>
+        </a>
+
+        <a href="/login/staff" class="choice-btn btn-staff">
+            <span class="icon">👨‍🏫</span>
+            <span class="text">
+                <span class="title">Staff / Faculty</span>
+                <span class="sub">Login with your staff name</span>
+            </span>
+        </a>
+
+        <div class="divider"></div>
+
+        <div class="section-label">New here? Register</div>
+        <div class="register-row">
+            <a href="/register/student" class="reg-link reg-student">📝 Student Register</a>
+            <a href="/register/staff" class="reg-link reg-staff">📝 Staff Register</a>
+        </div>
+
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Policies - College Admin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{--navy:#0f172a;--accent:#4f46e5;--teal:#0f766e;--rose:#be123c;--amber:#b45309;--slate:#475569;--surface:#f8fafc;--card:#fff;--border:#e2e8f0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--navy);}
+  .navbar{background:var(--navy);color:white;padding:0 32px;display:flex;justify-content:space-between;align-items:center;height:60px;position:sticky;top:0;z-index:100;}
+  .navbar-brand{font-family:'DM Serif Display',serif;font-size:18px;display:flex;align-items:center;gap:10px;}
+  .navbar-brand .badge{background:var(--accent);padding:2px 8px;border-radius:20px;font-size:10px;font-family:'DM Sans',sans-serif;font-weight:600;text-transform:uppercase;}
+  .nav-links a{color:rgba(255,255,255,0.7);text-decoration:none;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500;margin-left:2px;}
+  .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.1);color:white;}
+  .nav-links a.logout{color:#fca5a5;border:1px solid rgba(252,165,165,0.3);margin-left:8px;}
+  .nav-links a.logout:hover{background:#be123c;color:white;}
+  .page{max-width:1200px;margin:0 auto;padding:28px 24px;}
+  .page-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;}
+  .page-title h1{font-family:'DM Serif Display',serif;font-size:26px;}
+  .page-title p{color:var(--slate);font-size:14px;margin-top:3px;}
+  .card{background:var(--card);border-radius:14px;padding:24px;border:1px solid var(--border);margin-bottom:20px;}
+  .card-title{font-weight:600;font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+  .btn-primary{background:var(--accent);color:white;}
+  .btn-primary:hover{background:#4338ca;}
+  .btn-success{background:#166534;color:white;}
+  .btn-danger{background:var(--rose);color:white;}
+  .btn-warning{background:var(--amber);color:white;}
+  .btn-secondary{background:#f1f5f9;color:var(--slate);border:1px solid var(--border);}
+  .btn-sm{padding:5px 11px;font-size:12px;}
+  .badge{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;}
+  .badge-active{background:#dcfce7;color:#166534;}
+  .badge-inactive{background:#fee2e2;color:#991b1b;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:#f8fafc;padding:10px 14px;text-align:left;color:#64748b;font-size:11px;font-weight:600;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  td{padding:10px 14px;border-bottom:1px solid #f8fafc;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafafa;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,0.1);}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;}
+  .modal.open{display:flex;}
+  .modal-box{background:white;border-radius:16px;padding:28px;max-width:520px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+  .modal-title{font-size:17px;font-weight:700;margin-bottom:16px;}
+  .confirm-warning{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px 12px;font-size:13px;color:#9a3412;margin-bottom:14px;}
+  .confirm-check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:8px 0;}
+  .confirm-check input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);}
+  .policy-type-tag{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;background:#ede9fe;color:#5b21b6;}
+  .desc-cell{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748b;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <div class="navbar-brand">🏛️ College Admin Portal <span class="badge">Admin 1</span></div>
+  <div class="nav-links">
+    <a href="/college_admin/dashboard">🏠 Dashboard</a>
+    <a href="/college_admin/canteens">🏪 Canteens</a>
+    <a href="/college_admin/policies" class="active">📋 Policies</a>
+    <a href="/college_admin/pricing">💰 Pricing</a>
+    <a href="/college_admin/vendors">🤝 Vendors</a>
+    <a href="/college_admin/staff">👥 Staff</a>
+    <a href="/college_admin/reports">📊 Reports</a>
+    <a href="/college_admin/announcements">📢 Announce</a>
+    <a href="/college_admin/audit">🔍 Audit</a>
+    <a href="/college_admin/registrations">🆕 Registrations</a>
+    <a href="/logout" class="logout">🚪 Logout</a>
+  </div>
+</div>
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">
+      <h1>📋 System-Wide Policies</h1>
+      <p>Create and manage institutional policies enforced across all 3 canteens</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('addPolicyModal').classList.add('open')">+ New Policy</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Active & Archived Policies ({{ policies|length }})</div>
+    <table>
+      <tr><th>#</th><th>Title</th><th>Type</th><th>Description</th><th>Effective</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+      {% for p in policies %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td><strong>{{ p.title }}</strong></td>
+        <td><span class="policy-type-tag">{{ p.policy_type }}</span></td>
+        <td class="desc-cell" title="{{ p.description }}">{{ p.description }}</td>
+        <td style="color:#64748b;font-size:12px;">{{ p.effective_date or '—' }}</td>
+        <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+        <td style="color:#94a3b8;font-size:11px;">{{ p.created_at[:10] if p.created_at else '' }}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <form method="post" action="/college_admin/policies/toggle/{{ p.id }}" style="display:inline;">
+              <div class="confirm-warning" style="display:none;"></div>
+              <label class="confirm-check" style="display:none;"><input type="checkbox" name="confirm_action" value="yes"></label>
+              <button type="button" class="btn btn-sm {{ 'btn-warning' if p.status=='active' else 'btn-success' }}"
+                onclick="quickConfirm(this,'{{ 'Deactivate' if p.status=='active' else 'Activate' }} this policy?')">
+                {{ '⏸ Deactivate' if p.status=='active' else '▶ Activate' }}
+              </button>
+            </form>
+            <form method="post" action="/college_admin/policies/delete/{{ p.id }}" style="display:inline;">
+              <button type="button" class="btn btn-sm btn-danger"
+                onclick="quickConfirm(this,'Permanently delete this policy?')">🗑️</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:24px;">No policies yet. Add your first policy.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<!-- Add Policy Modal -->
+<div class="modal" id="addPolicyModal">
+  <div class="modal-box">
+    <div class="modal-title">📋 Add New System-Wide Policy</div>
+    <form method="post" action="/college_admin/policies/add">
+      <div class="confirm-warning">⚠️ This policy will apply to all canteens system-wide. Canteen managers will be notified.</div>
+      <div class="form-group"><label>Policy Title *</label><input type="text" name="title" placeholder="e.g. Hygiene Inspection Policy" required></div>
+      <div class="form-group"><label>Policy Type</label>
+        <select name="policy_type">
+          <option value="general">General</option>
+          <option value="hygiene">Hygiene & Safety</option>
+          <option value="pricing">Pricing</option>
+          <option value="environment">Environment</option>
+          <option value="staffing">Staffing</option>
+          <option value="operations">Operations</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Description *</label>
+        <textarea name="description" rows="3" placeholder="Describe the policy in detail..." required></textarea>
+      </div>
+      <div class="form-group"><label>Effective Date</label><input type="date" name="effective_date"></div>
+      <label class="confirm-check"><input type="checkbox" name="confirm_action" value="yes" required> I confirm — this will notify all canteen managers and be logged</label>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button type="submit" class="btn btn-primary">📋 Add Policy</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addPolicyModal').classList.remove('open')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById('addPolicyModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+function quickConfirm(btn, msg){
+  if(confirm(msg + '\n\nThis action will be logged in the audit trail. Confirm?')){
+    const form = btn.closest('form');
+    const cb = form.querySelector('input[type=checkbox]');
+    if(cb) cb.checked = true;
+    form.submit();
+  }
+}
+</script>
+</body>
+</html>

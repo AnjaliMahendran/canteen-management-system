@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            display: block;
+            min-height: 100vh;
+            background: #f4f6f8;
+            padding: 30px 20px;
+        }
+
+        .feedback-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header-bar {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-bar h2 { margin: 0; color: #333; font-size: 20px; }
+        .header-bar p { margin: 3px 0 0; color: #888; font-size: 13px; }
+
+        .btn-back {
+            background: #757575;
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .feedback-card {
+            background: white;
+            border-radius: 14px;
+            padding: 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .rating-area { margin-bottom: 30px; }
+
+        .stars-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 44px;
+            cursor: pointer;
+            color: #ddd;
+            padding: 0;
+            margin: 0;
+            transition: color 0.15s, transform 0.15s;
+            line-height: 1;
+        }
+
+        .star-btn:hover, .star-btn.active {
+            color: #ffc107;
+            transform: scale(1.15);
+        }
+
+        .rating-label {
+            font-size: 13px;
+            color: #888;
+            height: 20px;
+        }
+
+        .comment-area { margin-bottom: 25px; }
+
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            resize: vertical;
+            min-height: 130px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 14px;
+            padding: 50px 35px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .success-card .big-icon { font-size: 60px; margin-bottom: 15px; }
+        .success-card h3 { color: #2e7d32; font-size: 24px; margin-bottom: 10px; }
+        .success-card p { color: #666; margin-bottom: 25px; }
+        .success-card .stars-display { font-size: 30px; color: #ffc107; margin-bottom: 20px; }
+
+        .btn-go-menu {
+            background: #4CAF50;
+            color: white;
+            padding: 14px 35px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-go-menu:hover { background: #45a049; }
+
+        .error-box {
+            background: #ffeaea;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="feedback-wrapper">
+
+        {% if submitted %}
+        <!-- Success State -->
+        <div class="header-bar">
+            <div>
+                <h2>🍽️ Campus Canteen</h2>
+                <p>Welcome, {{ user }}</p>
+            </div>
+        </div>
+
+        <div class="success-card">
+            <div class="big-icon">🎉</div>
+            <h3>Thank You!</h3>
+            <p>Your feedback has been submitted successfully.<br>We appreciate you helping us improve!</p>
+            <div class="stars-display" id="submittedStars">★★★★★</div>
+            <button class="btn-go-menu" onclick="window.location.href='/user/menu'">← Back to Menu</button>
+        </div>
+
+        {% else %}
+        <!-- Feedback Form -->
+        <div class="header-bar">
+            <div>
+                <h2>Share Feedback</h2>
+                <p>Help us serve you better, {{ user }}</p>
+            </div>
+            <button class="btn-back" onclick="window.location.href='/user/menu'">← Menu</button>
+        </div>
+
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <div class="feedback-card">
+            <form method="POST" onsubmit="return validateFeedback()">
+                <div class="rating-area">
+                    <div class="section-title">Your Rating</div>
+                    <div class="stars-row" id="starRow">
+                        <button type="button" class="star-btn" data-val="1" onclick="setRating(1)">★</button>
+                        <button type="button" class="star-btn" data-val="2" onclick="setRating(2)">★</button>
+                        <button type="button" class="star-btn" data-val="3" onclick="setRating(3)">★</button>
+                        <button type="button" class="star-btn" data-val="4" onclick="setRating(4)">★</button>
+                        <button type="button" class="star-btn" data-val="5" onclick="setRating(5)">★</button>
+                    </div>
+                    <div class="rating-label" id="ratingLabel">Click a star to rate</div>
+                    <input type="hidden" name="rating" id="ratingValue">
+                </div>
+
+                <div class="comment-area">
+                    <div class="section-title">Your Comments</div>
+                    <textarea
+                        name="comments"
+                        placeholder="Tell us about your experience — food quality, service, wait time..."
+                        required
+                        minlength="10"
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Submit Feedback 🚀</button>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        let selectedRating = 0;
+        const labels = ['', 'Poor 😞', 'Fair 😐', 'Good 🙂', 'Great 😊', 'Excellent 🤩'];
+
+        function setRating(val) {
+            selectedRating = val;
+            document.getElementById('ratingValue').value = val;
+            document.getElementById('ratingLabel').textContent = labels[val];
+
+            document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx < val);
+            });
+        }
+
+        function validateFeedback() {
+            if (selectedRating === 0) {
+                alert('Please select a star rating before submitting!');
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Profit Prediction – Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{--navy:#0f172a;--indigo:#3730a3;--accent:#4f46e5;--teal:#0f766e;--rose:#be123c;--amber:#b45309;--slate:#475569;--surface:#f8fafc;--card:#fff;--border:#e2e8f0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--navy);}
+  .navbar{background:var(--navy);padding:0 32px;display:flex;justify-content:space-between;align-items:center;height:60px;position:sticky;top:0;z-index:100;}
+  .navbar-brand{font-family:'DM Serif Display',serif;font-size:18px;color:white;display:flex;align-items:center;gap:10px;}
+  .navbar-brand .badge{background:#0f766e;padding:2px 8px;border-radius:20px;font-size:10px;font-family:'DM Sans',sans-serif;font-weight:600;}
+  .nav-links a{color:rgba(255,255,255,0.7);text-decoration:none;padding:6px 12px;border-radius:6px;font-size:13px;margin-left:2px;}
+  .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.1);color:white;}
+  .nav-links a.logout{color:#fca5a5;border:1px solid rgba(252,165,165,0.3);margin-left:8px;}
+  .page{max-width:1280px;margin:0 auto;padding:28px 24px;}
+  
+  .ai-hero{background:linear-gradient(135deg,#134e4a,#0f766e,#047857);border-radius:20px;padding:28px 32px;margin-bottom:24px;color:white;display:flex;justify-content:space-between;align-items:center;}
+  .ai-hero h1{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:6px;}
+  .ai-hero p{font-size:13px;opacity:0.8;}
+  .download-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.2);color:white;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.3);transition:background 0.2s;}
+  .download-btn:hover{background:rgba(255,255,255,0.3);}
+  
+  .season-tabs{display:flex;gap:8px;background:white;border-radius:12px;padding:6px;border:1px solid var(--border);width:fit-content;margin-bottom:24px;}
+  .season-tab{padding:8px 22px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--slate);transition:all 0.2s;}
+  .season-tab.summer.active{background:#f59e0b;color:white;}
+  .season-tab.monsoon.active{background:#06b6d4;color:white;}
+  .season-tab.winter.active{background:#6366f1;color:white;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+  .kpi{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border);}
+  .kpi-label{font-size:12px;color:var(--slate);font-weight:500;margin-bottom:8px;}
+  .kpi-num{font-size:26px;font-weight:700;font-family:'DM Serif Display',serif;}
+  .kpi.teal .kpi-num{color:var(--teal);}
+  .kpi.indigo .kpi-num{color:var(--indigo);}
+  .kpi.amber .kpi-num{color:var(--amber);}
+  .kpi.rose .kpi-num{color:var(--rose);}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+  .card{background:var(--card);border-radius:16px;padding:22px;border:1px solid var(--border);margin-bottom:20px;}
+  .card-title{font-weight:700;font-size:15px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:#f8fafc;padding:9px 12px;text-align:left;color:#64748b;font-size:11px;font-weight:600;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  td{padding:9px 12px;border-bottom:1px solid #f8fafc;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafafa;}
+  .gold-row td{background:#fef9c3 !important;}
+  .silver-row td{background:#f0fdf4 !important;}
+  .bronze-row td{background:#eff6ff !important;}
+
+  .bar-mini{height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden;margin-top:4px;}
+  .bar-mini-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#0f766e,#4f46e5);}
+  .margin-badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+  .tips-box{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:1px solid #bbf7d0;border-radius:14px;padding:18px 22px;}
+  .tip-item{padding:8px 0;font-size:13.5px;border-bottom:1px solid rgba(0,0,0,0.05);}
+  .tip-item:last-child{border-bottom:none;}
+
+  .season-cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+  .season-card{border-radius:14px;padding:18px;text-align:center;border:2px solid transparent;}
+  .season-card.summer{background:#fffbeb;border-color:#fcd34d;}
+  .season-card.monsoon{background:#ecfeff;border-color:#67e8f9;}
+  .season-card.winter{background:#eef2ff;border-color:#a5b4fc;}
+  .season-card.active-season{transform:scale(1.02);box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+  .season-card h4{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:10px;}
+  .season-card .sv{font-size:22px;font-weight:700;}
+  .season-card .sl{font-size:11px;color:var(--slate);margin-top:2px;}
+
+  .avoid-row td{background:#fff5f5 !important;color:#7f1d1d;}
+  @media(max-width:900px){.kpi-grid,.grid-2,.season-cmp{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand">🍽️ {{ canteen_name }} <span class="badge">Manager</span></div>
+  <div class="nav-links">
+    <a href="/manager/dashboard">Dashboard</a>
+    <a href="/manager/reports">Reports</a>
+    <a href="/manager/profit_prediction" class="active">🤖 AI Prediction</a>
+    <a href="/manager/menu">Menu</a>
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <!-- Hero -->
+  <div class="ai-hero">
+    <div>
+      <h1>🤖 AI Seasonal Profit Forecast</h1>
+      <p>{{ canteen_name }} · {{ result.total_items_analyzed }} menu items analyzed · {{ selected_season }} season</p>
+      <div style="margin-top:8px;font-size:11px;opacity:0.6;">✅ Report auto-sent to College Admin</div>
+    </div>
+    <div style="text-align:right;">
+      <a href="/manager/profit_prediction/download_pdf?season={{ selected_season }}" class="download-btn">⬇️ Download PDF Report</a>
+    </div>
+  </div>
+
+  <!-- Decision Tree Model Panel -->
+  {% set mm = result.model_metrics %}
+  <div style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);border-radius:16px;padding:18px 24px;margin-bottom:20px;color:white;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+    <div>
+      <div style="font-size:10px;opacity:0.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">ML Algorithm</div>
+      <div style="font-size:16px;font-weight:700;">🌳 Decision Tree Regressor</div>
+      <div style="font-size:10px;opacity:0.6;margin-top:2px;">scikit-learn · max_depth=8 · criterion: squared_error</div>
+    </div>
+    <div style="flex:1;display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-end;">
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#34d399;">{{ mm.r2_score }}</div><div style="font-size:10px;opacity:0.7;">R² Score</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#60a5fa;">{{ mm.mae }}</div><div style="font-size:10px;opacity:0.7;">MAE</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#f59e0b;">{{ mm.accuracy_pct }}%</div><div style="font-size:10px;opacity:0.7;">Accuracy</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#a78bfa;">{{ mm.tree_depth }}</div><div style="font-size:10px;opacity:0.7;">Depth</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#fb7185;">{{ mm.n_leaves }}</div><div style="font-size:10px;opacity:0.7;">Leaves</div></div>
+      <div style="text-align:center;"><div style="font-size:20px;font-weight:700;color:#67e8f9;">{{ mm.train_samples }}</div><div style="font-size:10px;opacity:0.7;">Training Rows</div></div>
+    </div>
+  </div>
+
+  <!-- Feature Importances Bar -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">🎯 Decision Tree — Feature Importances</div>
+    {% for fname, fval in result.feature_importances.items() %}
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;">
+      <div style="min-width:170px;color:var(--slate);font-weight:500;">{{ fname }}</div>
+      <div style="flex:1;height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;">
+        <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#0f766e,#4f46e5);width:{{ (fval*100)|int }}%;"></div>
+      </div>
+      <div style="min-width:44px;font-weight:700;color:var(--navy);text-align:right;">{{ (fval*100)|round(1) }}%</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Season Tabs -->
+  <div class="season-tabs">
+    {% for s in seasons %}
+    <a href="?season={{ s }}" class="season-tab {{ s|lower }} {% if s == selected_season %}active{% endif %}">
+      {% if s == 'Summer' %}☀️{% elif s == 'Monsoon' %}🌧️{% else %}❄️{% endif %} {{ s }}
+      {% if s == current_season %}<sup style="font-size:9px;">NOW</sup>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi teal"><div class="kpi-label">Predicted Revenue</div><div class="kpi-num">₹{{ "{:,.0f}".format(result.total_predicted_revenue) }}</div></div>
+    <div class="kpi indigo"><div class="kpi-label">Predicted Profit</div><div class="kpi-num">₹{{ "{:,.0f}".format(result.total_predicted_profit) }}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Profit Margin</div><div class="kpi-num">{{ result.overall_margin_pct }}%</div></div>
+    <div class="kpi rose"><div class="kpi-label">Items Analyzed</div><div class="kpi-num">{{ result.total_items_analyzed }}</div></div>
+  </div>
+
+  <!-- Season Comparison -->
+  <div class="season-cmp">
+    {% for s in ['Summer', 'Monsoon', 'Winter'] %}
+    {% set sr = all_seasons[s] %}
+    <div class="season-card {{ s|lower }} {% if s == selected_season %}active-season{% endif %}">
+      <h4>{% if s == 'Summer' %}☀️{% elif s == 'Monsoon' %}🌧️{% else %}❄️{% endif %} {{ s }}</h4>
+      <div class="sv" style="color:{% if s=='Summer' %}#b45309{% elif s=='Monsoon' %}#0e7490{% else %}#4338ca{% endif %}">₹{{ "{:,.0f}".format(sr.total_predicted_profit) }}</div>
+      <div class="sl">predicted profit</div>
+      <div style="font-size:12px;margin-top:6px;font-weight:600;">{{ sr.overall_margin_pct }}% margin</div>
+      {% if s == current_season %}<div style="font-size:10px;margin-top:4px;opacity:0.7;">← Current Season</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Charts -->
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">📊 Profit by Category</div>
+      <canvas id="catChart" height="230"></canvas>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">📈 Revenue vs Profit (Top 8 Items)</div>
+      <canvas id="itemChart" height="230"></canvas>
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+
+  <!-- Top 20 Items Table -->
+  <div class="card">
+    <div class="card-title">🏆 Top 20 Profit-Generating Items – {{ selected_season }}</div>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Item Name</th><th>Category</th><th>Units/Day</th><th>Revenue</th><th>Profit</th><th>Margin</th></tr>
+      </thead>
+      <tbody>
+        {% for p in result.predictions[:20] %}
+        <tr class="{% if loop.index==1 %}gold-row{% elif loop.index==2 %}silver-row{% elif loop.index==3 %}bronze-row{% endif %}">
+          <td>
+            <span style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+            {% if loop.index==1 %}background:#fef9c3;color:#92400e;
+            {% elif loop.index==2 %}background:#f0fdf4;color:#166534;
+            {% elif loop.index==3 %}background:#eff6ff;color:#1d4ed8;
+            {% else %}background:#f8fafc;color:#475569;{% endif %}">{{ loop.index }}</span>
+          </td>
+          <td style="font-weight:500;">{{ p.item_name }}</td>
+          <td><span style="padding:2px 8px;border-radius:20px;font-size:11px;background:#f1f5f9;color:#475569;">{{ p.category }}</span></td>
+          <td>{{ p.predicted_units }}</td>
+          <td>₹{{ "{:,.0f}".format(p.predicted_revenue) }}</td>
+          <td style="font-weight:600;color:var(--teal);">₹{{ "{:,.0f}".format(p.predicted_profit) }}</td>
+          <td>
+            <span class="margin-badge" style="{% if p.profit_margin_pct > 44 %}background:#dcfce7;color:#166534;{% elif p.profit_margin_pct > 40 %}background:#fef9c3;color:#92400e;{% else %}background:#fee2e2;color:#991b1b;{% endif %}">
+              {{ p.profit_margin_pct }}%
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Low Profit Items -->
+  <div class="card">
+    <div class="card-title" style="color:var(--rose);">⚠️ Low-Profit Items – Review or Remove</div>
+    <table>
+      <thead><tr><th>Item Name</th><th>Category</th><th>Units/Day</th><th>Profit</th><th>Margin</th></tr></thead>
+      <tbody>
+        {% for p in result.avoid_items %}
+        <tr class="avoid-row">
+          <td style="font-weight:500;">{{ p.item_name }}</td>
+          <td>{{ p.category }}</td>
+          <td>{{ p.predicted_units }}</td>
+          <td>₹{{ "{:,.0f}".format(p.predicted_profit) }}</td>
+          <td><span class="margin-badge" style="background:#fee2e2;color:#991b1b;">{{ p.profit_margin_pct }}%</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tips -->
+  <div class="card">
+    <div class="card-title">💡 AI Seasonal Recommendations – {{ selected_season }}</div>
+    <div class="tips-box">
+      {% for tip in result.seasonal_advice %}
+      <div class="tip-item">{{ tip }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+// Category Chart
+const cats = {{ result.category_summary.keys()|list|tojson }};
+const catProfits = {{ result.category_summary.values()|map(attribute='profit')|list|tojson }};
+const catColors = ['#0f766e','#4f46e5','#f59e0b','#06b6d4','#be123c'];
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: { labels: cats, datasets: [{ data: catProfits, backgroundColor: catColors, borderWidth: 2, borderColor: '#fff' }] },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Top items chart
+const topItems = {{ result.top_picks[:8]|map(attribute='item_name')|list|tojson }};
+const topRevs  = {{ result.top_picks[:8]|map(attribute='predicted_revenue')|list|tojson }};
+const topProfs = {{ result.top_picks[:8]|map(attribute='predicted_profit')|list|tojson }};
+new Chart(document.getElementById('itemChart'), {
+  type: 'bar',
+  data: {
+    labels: topItems.map(n => n.length > 14 ? n.slice(0,14)+'…' : n),
+    datasets: [
+      { label: 'Revenue', data: topRevs, backgroundColor: 'rgba(79,70,229,0.2)', borderColor: '#4f46e5', borderWidth: 1.5, borderRadius: 4 },
+      { label: 'Profit',  data: topProfs, backgroundColor: 'rgba(15,118,110,0.7)', borderColor: '#0f766e', borderWidth: 1.5, borderRadius: 4 },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, ticks: { callback: v => '₹'+v.toLocaleString('en-IN') } }, x: { ticks: { font: { size: 9 } } } } }
+});
+</script>
+</body>
+</html>

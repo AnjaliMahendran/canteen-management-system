@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Management - Canteen Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        .navbar { background: linear-gradient(135deg, #4a148c, #7b1fa2); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 20px; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 15px; padding: 7px 14px; border-radius: 6px; font-size: 13px; background: rgba(255,255,255,0.15); }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .page-title { font-size: 20px; font-weight: bold; color: #333; margin-bottom: 20px; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #f5f5f5; padding: 10px 12px; text-align: left; color: #555; font-size: 12px; text-transform: uppercase; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+        tr:hover td { background: #fafafa; }
+        .btn { padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; }
+        .btn-green  { background: #388e3c; color: white; }
+        .btn-red    { background: #d32f2f; color: white; }
+        .btn-orange { background: #f57c00; color: white; }
+        .btn-purple { background: #7b1fa2; color: white; }
+        .btn-blue   { background: #1976d2; color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .badge-pending   { background: #fff3e0; color: #e65100; }
+        .badge-completed { background: #e8f5e9; color: #2e7d32; }
+        .badge-cancelled { background: #fce4ec; color: #880e4f; }
+        .badge-auto_cancelled { background: #f3e5f5; color: #4a148c; }
+        .filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-tab { padding: 7px 16px; border-radius: 20px; border: 2px solid #ddd; background: white; cursor: pointer; font-size: 13px; text-decoration: none; color: #555; }
+        .filter-tab.active { border-color: #7b1fa2; background: #7b1fa2; color: white; }
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; }
+        .modal-content { background:white; border-radius:12px; padding:24px; max-width:440px; margin:80px auto; }
+        .modal-content h3 { margin-bottom:16px; }
+        .overdue { background: #fff3e0 !important; }
+        .auto-bar { display:flex; justify-content:space-between; align-items:center; background:#f3e5f5; border-radius:8px; padding:12px 16px; margin-bottom:16px; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>👨‍🍳 Canteen Manager Panel</h1>
+    <div class="nav-links">
+        <a href="/manager/dashboard">🏠 Dashboard</a>
+        <a href="/manager/menu">🍽️ Menu</a>
+        <a href="/manager/orders">📋 Orders</a>
+        <a href="/manager/inventory">📦 Inventory</a>
+        <a href="/manager/reports">📊 Reports</a>
+        <a href="/manager/feedback">💬 Feedback</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="page-title">📋 Order Management</div>
+
+    <div class="auto-bar">
+        <span>⏱️ Orders auto-cancel after <strong>{{ cancel_timeout }} minutes</strong> if not collected</span>
+        <button onclick="autoCancelOrders()" class="btn btn-red btn-sm">🗑️ Run Auto Cancel</button>
+    </div>
+
+    <div class="filter-tabs">
+        <a href="/manager/orders?status=all"       class="filter-tab {% if status_filter=='all' %}active{% endif %}">All Orders</a>
+        <a href="/manager/orders?status=pending"   class="filter-tab {% if status_filter=='pending' %}active{% endif %}">⏳ Pending</a>
+        <a href="/manager/orders?status=completed" class="filter-tab {% if status_filter=='completed' %}active{% endif %}">✅ Completed</a>
+        <a href="/manager/orders?status=cancelled" class="filter-tab {% if status_filter=='cancelled' %}active{% endif %}">❌ Cancelled</a>
+        <a href="/manager/orders?status=auto_cancelled" class="filter-tab {% if status_filter=='auto_cancelled' %}active{% endif %}">🗑️ Auto Cancelled</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>Token</th><th>User</th><th>Order Time</th>
+                <th>Amount</th><th>Status</th><th>Mins Ago</th><th>Actions</th>
+            </tr>
+            {% for o in orders %}
+            <tr class="{% if o.status=='pending' and o.mins_ago > cancel_timeout %}overdue{% endif %}">
+                <td><strong>#{{ o.token_number }}</strong></td>
+                <td>{{ o.username }}</td>
+                <td>{{ o.order_time[:16] if o.order_time else '-' }}</td>
+                <td>₹{{ "%.2f"|format(o.total_amount) }}</td>
+                <td>
+                    <span class="badge badge-{{ o.status }}">{{ o.status.replace('_',' ').title() }}</span>
+                    {% if o.status=='pending' and o.mins_ago > cancel_timeout %}
+                        <span style="color:#d32f2f;font-size:11px;"> ⚠️ Overdue</span>
+                    {% endif %}
+                </td>
+                <td>{{ o.mins_ago }}m</td>
+                <td>
+                    <button onclick="viewItems({{ o.id }})" class="btn btn-sm btn-blue">📋 Items</button>
+                    <a href="/manager/orders/{{ o.id }}/bill" target="_blank" class="btn btn-sm btn-purple">🧾 Bill</a>
+                    {% if o.status == 'pending' %}
+                    <form action="/manager/orders/{{ o.id }}/complete" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-green">✅ Complete</button>
+                    </form>
+                    <button onclick="cancelOrder({{ o.id }})" class="btn btn-sm btn-red">❌ Cancel</button>
+                    {% endif %}
+                    {% if o.cancel_reason %}
+                        <span style="font-size:11px;color:#888;" title="{{ o.cancel_reason }}">ℹ️</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;color:#aaa;padding:30px;">No orders found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- Items Modal -->
+<div class="modal" id="itemsModal">
+    <div class="modal-content">
+        <h3>📋 Order Items</h3>
+        <div id="itemsList"></div>
+        <br>
+        <button onclick="document.getElementById('itemsModal').style.display='none'" class="btn" style="background:#ddd;color:#333;">Close</button>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal" id="cancelModal">
+    <div class="modal-content">
+        <h3>❌ Cancel Order</h3>
+        <form id="cancelForm" method="POST">
+            <div style="margin-bottom:16px;">
+                <label style="font-size:12px;font-weight:bold;color:#666;">Cancellation Reason</label>
+                <select name="reason" style="width:100%;padding:8px;border:1.5px solid #ddd;border-radius:6px;margin-top:6px;">
+                    <option>Not collected within time limit</option>
+                    <option>Item out of stock</option>
+                    <option>Customer requested cancellation</option>
+                    <option>Duplicate order</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn btn-red">❌ Confirm Cancel</button>
+                <button type="button" onclick="document.getElementById('cancelModal').style.display='none'" class="btn" style="background:#ddd;color:#333;">Back</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function viewItems(orderId) {
+    fetch('/manager/orders/' + orderId + '/items')
+        .then(r => r.json())
+        .then(d => {
+            let html = '<table style="width:100%;font-size:13px;border-collapse:collapse;">';
+            html += '<tr style="background:#f5f5f5;"><th style="padding:8px;">Item</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>';
+            d.items.forEach(item => {
+                html += `<tr><td style="padding:8px;border-bottom:1px solid #f0f0f0;">${item.item_name}</td><td>${item.quantity}</td><td>₹${item.price}</td><td>₹${item.subtotal}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('itemsList').innerHTML = html;
+            document.getElementById('itemsModal').style.display = 'block';
+        });
+}
+function cancelOrder(orderId) {
+    document.getElementById('cancelForm').action = '/manager/orders/' + orderId + '/cancel';
+    document.getElementById('cancelModal').style.display = 'block';
+}
+function autoCancelOrders() {
+    if (!confirm('Auto-cancel all overdue pending orders?')) return;
+    fetch('/manager/orders/auto_cancel', {method:'POST'})
+        .then(r => r.json())
+        .then(d => { alert(d.message); location.reload(); });
+}
+window.onclick = function(e) {
+    ['itemsModal','cancelModal'].forEach(id => {
+        if (e.target === document.getElementById(id))
+            document.getElementById(id).style.display = 'none';
+    });
+}
+</script>
+</body>
+</html>

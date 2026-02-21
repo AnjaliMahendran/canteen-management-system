@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Staff Management</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,sans-serif;background:#f0f2f5;}
+.navbar{background:linear-gradient(135deg,#1a237e,#283593);color:white;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;}
+.navbar h1{font-size:18px;}.nav-links a{color:rgba(255,255,255,.8);text-decoration:none;margin-left:10px;padding:6px 12px;border-radius:6px;font-size:13px;background:rgba(255,255,255,.12);}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.25);color:white;}.nav-links a.logout{color:#fca5a5;}
+.container{max-width:1100px;margin:28px auto;padding:0 20px;}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.page-title{font-size:22px;font-weight:700;color:#1a237e;}
+.btn{padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;}
+.btn-indigo{background:#3949ab;color:white;}.btn-indigo:hover{background:#303f9f;}
+.btn-sm{padding:4px 10px;font-size:12px;}.btn-green{background:#388e3c;color:white;}
+.btn-red{background:#c62828;color:white;}.btn-gray{background:#ddd;color:#333;}
+.att-card{background:white;border-radius:10px;padding:16px 20px;margin-bottom:20px;box-shadow:0 2px 6px rgba(0,0,0,.07);display:flex;align-items:center;justify-content:space-between;gap:16px;border-left:4px solid #3949ab;}
+.att-card .label{font-size:13px;color:#555;font-weight:600;}
+.att-card .val{font-size:24px;font-weight:700;color:#1a237e;}
+.att-form{display:flex;align-items:center;gap:10px;}.att-form input[type=number]{width:80px;padding:7px 10px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;font-weight:700;}
+.card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f5f5f5;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;border-bottom:1px solid #e0e0e0;}
+td{padding:10px 14px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+tr:hover td{background:#fafafa;}
+.role-badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.role-canteen_manager{background:#e8eaf6;color:#283593;}.role-cashier{background:#fff3e0;color:#e65100;}
+.role-vendor{background:#e8f5e9;color:#2e7d32;}.role-staff{background:#f3e5f5;color:#7b1fa2;}
+.att-bar-wrap{width:120px;background:#e0e0e0;border-radius:10px;height:8px;display:inline-block;vertical-align:middle;margin-right:6px;}
+.att-bar{height:8px;border-radius:10px;background:#388e3c;}
+.att-bar.warn{background:#f57c00;}.att-bar.bad{background:#c62828;}
+.s-active{background:#e8f5e9;color:#2e7d32;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.s-inactive{background:#fce4ec;color:#c62828;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;}
+.modal-box{background:white;border-radius:12px;padding:24px;max-width:420px;margin:80px auto;}
+.modal-box h3{font-size:17px;font-weight:700;margin-bottom:16px;color:#1a237e;}
+.form-group{margin-bottom:12px;}.form-group label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px;}
+.form-group input,.form-group select{width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;}
+.confirm-row{display:flex;align-items:center;gap:8px;background:#fff3e0;border-radius:6px;padding:10px;margin:12px 0;}
+</style></head><body>
+<div class="navbar"><h1>🏛️ College Admin Portal</h1><div class="nav-links">
+<a href="/college_admin/dashboard">🏠 Home</a><a href="/college_admin/canteens">🏪 Canteen</a>
+<a href="/college_admin/policies">📋 Policies</a><a href="/college_admin/pricing">💰 Pricing</a>
+<a href="/college_admin/vendors">🤝 Vendors</a><a href="/college_admin/staff" class="active">👥 Staff</a>
+<a href="/college_admin/reports">📊 Reports</a><a href="/college_admin/announcements">📢 Announce</a>
+<a href="/college_admin/audit">🔍 Audit</a>
+    <a href="/college_admin/registrations">🆕 Registrations</a><a href="/logout" class="logout">🚪 Logout</a></div></div>
+<div class="container">
+<div class="page-header">
+  <div class="page-title">👥 Canteen Staff & Attendance</div>
+  {% if available_users %}<button onclick="document.getElementById('addModal').style.display='block'" class="btn btn-indigo">+ Add Staff</button>{% endif %}
+</div>
+
+<!-- Total Working Days Setting -->
+<div class="att-card">
+  <div><div class="label">📅 Total Working Days (applies to all staff)</div><div class="val">{{ att_total }} days</div></div>
+  <form method="post" action="/college_admin/attendance/set_days" class="att-form">
+    <input type="number" name="total_working_days" value="{{ att_total }}" min="0" max="365" required>
+    <button type="submit" class="btn btn-indigo" style="padding:8px 14px;">Update</button>
+  </form>
+</div>
+
+<div class="card"><table>
+  <tr><th>Login Username</th><th>Role</th><th>Salary</th><th>Days Present</th><th>Attendance %</th><th>Status</th><th>Actions</th></tr>
+  {% for s in staff %}
+  {% set pct = s.attendance_pct %}
+  <tr>
+    <td><strong>{{ s.username }}</strong></td>
+    <td><span class="role-badge role-{{ s.role_name }}">{{ s.role_name.replace('_',' ')|title }}</span></td>
+    <td>₹{{ "%.0f"|format(s.salary) }}</td>
+    <td><strong>{{ s.days_present }}</strong> / {{ s.total_working_days }}</td>
+    <td>
+      <span class="att-bar-wrap"><span class="att-bar {% if pct<50 %}bad{% elif pct<75 %}warn{% endif %}" style="width:{{ [pct,100]|min|int }}%;"></span></span>
+      <strong style="{% if pct<50 %}color:#c62828{% elif pct<75 %}color:#f57c00{% else %}color:#2e7d32{% endif %}">{{ pct }}%</strong>
+    </td>
+    <td><span class="s-{{ s.status }}">{{ s.status|title }}</span></td>
+    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button onclick="openEdit({{ s.id }},{{ s.salary }},'{{ s.status }}')" class="btn btn-sm btn-green">✏️ Edit</button>
+      {% if s.status=='active' %}
+      <form method="post" action="/college_admin/staff/revoke/{{ s.id }}" onsubmit="return confirm('Revoke this staff member?')" style="display:inline">
+        <input type="hidden" name="confirm_action" value="1"><button type="submit" class="btn btn-sm btn-red">🚫 Revoke</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" style="text-align:center;color:#aaa;padding:30px;">No staff members added yet.</td></tr>
+  {% endfor %}
+</table></div></div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal"><div class="modal-box">
+  <h3>✏️ Edit Staff</h3>
+  <form method="post" id="editForm">
+    <div class="form-group"><label>Monthly Salary (₹)</label><input type="number" name="salary" id="editSalary" min="0" step="500"></div>
+    <div class="form-group"><label>Status</label><select name="status" id="editStatus">
+      <option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+    <div class="confirm-row"><input type="checkbox" name="confirm_action" id="ec1"><label for="ec1">I confirm this change</label></div>
+    <div style="display:flex;gap:10px;"><button type="submit" class="btn btn-indigo">💾 Save</button>
+    <button type="button" onclick="document.getElementById('editModal').style.display='none'" class="btn btn-gray">Cancel</button></div>
+  </form>
+</div></div>
+
+<!-- Add Modal -->
+<div class="modal" id="addModal"><div class="modal-box">
+  <h3>➕ Add Staff Member</h3>
+  <form method="post" action="/college_admin/staff/add">
+    <div class="form-group"><label>Select Login User</label>
+      <select name="user_id" required>
+        <option value="">— Select user —</option>
+        {% for u in available_users %}<option value="{{ u.id }}">{{ u.username }} ({{ u.role_name }})</option>{% endfor %}
+      </select></div>
+    <div class="form-group"><label>Monthly Salary (₹)</label><input type="number" name="salary" value="0" min="0" step="500" required></div>
+    <div style="display:flex;gap:10px;margin-top:8px;"><button type="submit" class="btn btn-indigo">➕ Add</button>
+    <button type="button" onclick="document.getElementById('addModal').style.display='none'" class="btn btn-gray">Cancel</button></div>
+  </form>
+</div></div>
+<script>
+function openEdit(id,salary,status){
+  document.getElementById('editForm').action='/college_admin/staff/edit/'+id;
+  document.getElementById('editSalary').value=salary;
+  document.getElementById('editStatus').value=status;
+  document.getElementById('ec1').checked=false;
+  document.getElementById('editModal').style.display='block';
+}
+window.onclick=e=>{
+  if(e.target.id==='editModal')document.getElementById('editModal').style.display='none';
+  if(e.target.id==='addModal')document.getElementById('addModal').style.display='none';
+}
+</script></body></html>

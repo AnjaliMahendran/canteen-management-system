@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu Management - Canteen Manager</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:Arial,sans-serif;background:#f0f2f5;}
+        .navbar{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:white;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;}
+        .navbar h1{font-size:20px;}
+        .nav-links a{color:white;text-decoration:none;margin-left:12px;padding:7px 13px;border-radius:6px;font-size:13px;background:rgba(255,255,255,0.15);}
+        .nav-links a:hover{background:rgba(255,255,255,0.3);}
+        .container{max-width:1150px;margin:30px auto;padding:0 20px;}
+        .page-title{font-size:20px;font-weight:bold;color:#333;margin-bottom:20px;}
+        .card{background:white;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:24px;}
+        .card h3{font-size:16px;color:#4a148c;margin-bottom:16px;border-bottom:2px solid #f0f0f0;padding-bottom:10px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;}
+        th{background:#f5f5f5;padding:10px 12px;text-align:left;color:#555;font-size:12px;text-transform:uppercase;}
+        td{padding:10px 12px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+        tr:hover td{background:#fafafa;}
+        .btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-purple{background:#7b1fa2;color:white;} .btn-green{background:#388e3c;color:white;}
+        .btn-red{background:#d32f2f;color:white;} .btn-orange{background:#f57c00;color:white;}
+        .btn-sm{padding:4px 10px;font-size:12px;}
+        .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;}
+        .badge-avail{background:#e8f5e9;color:#2e7d32;} .badge-unavail{background:#fce4ec;color:#880e4f;}
+        .stock-ok{color:#2e7d32;font-weight:bold;} .stock-low{color:#e65100;font-weight:bold;} .stock-out{color:#d32f2f;font-weight:bold;}
+        .form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+        .form-group{display:flex;flex-direction:column;gap:4px;}
+        .form-group label{font-size:11px;font-weight:bold;color:#666;text-transform:uppercase;}
+        .form-group input,.form-group select{padding:8px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;}
+        .form-group input:focus,.form-group select:focus{border-color:#7b1fa2;outline:none;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;}
+        .modal-content{background:white;border-radius:12px;padding:24px;max-width:440px;margin:80px auto;}
+        .modal-content h3{margin-bottom:16px;}
+        .info-tip{background:#e8f5e9;border-radius:8px;padding:10px 14px;font-size:13px;color:#2e7d32;margin-bottom:16px;}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>👨‍🍳 Canteen Manager Panel</h1>
+    <div class="nav-links">
+        <a href="/manager/dashboard">🏠 Dashboard</a>
+        <a href="/manager/menu">🍽️ Menu</a>
+        <a href="/manager/orders">📋 Orders</a>
+        <a href="/manager/inventory">📦 Inventory</a>
+        <a href="/manager/vendors">🚚 Vendors</a>
+        <a href="/manager/reports">📊 Reports</a>
+        <a href="/manager/feedback">💬 Feedback</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="page-title">🍽️ Menu Management</div>
+    <div class="info-tip">💡 <strong>Quantity</strong> is visible to students and staff. When quantity reaches 0 or you toggle OFF, students cannot order that item. When you "Remove" an item, it becomes disabled (not deleted).</div>
+
+    {% if error %}
+    <div style="background:#fce4ec;border:1px solid #ef9a9a;border-radius:8px;padding:12px 16px;margin-bottom:14px;color:#c62828;font-weight:600;">
+      ⚠️ {{ error }}
+    </div>
+    {% endif %}
+    <div class="card">
+        <h3>➕ Add New Menu Item</h3>
+        <form action="/manager/menu/add" method="POST">
+            <div class="form-row">
+                <div class="form-group"><label>Item Name</label><input name="item_name" placeholder="e.g. Masala Dosa" required style="width:180px;"></div>
+                <div class="form-group"><label>Price (₹)</label><input name="price" type="number" step="0.01" placeholder="60" required style="width:90px;"></div>
+                <div class="form-group"><label>Quantity</label><input name="quantity" type="number" placeholder="50" required style="width:90px;"></div>
+                <div class="form-group"><label>Category</label>
+                    <select name="category" style="width:130px;">
+                        <option>Breakfast</option><option>Main Course</option>
+                        <option>Snacks</option><option>Beverages</option><option>Desserts</option><option>General</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Description</label><input name="description" placeholder="Short description" style="width:200px;"></div>
+                <div class="form-group"><label>&nbsp;</label><button type="submit" class="btn btn-purple">➕ Add Item</button></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>📋 All Menu Items ({{ menu_items|length }} items)</h3>
+        <table>
+            <tr><th>Item</th><th>Category</th><th>Price</th><th>Quantity</th><th>Status</th><th>Visible to Students</th><th>Actions</th></tr>
+            {% for item in menu_items %}
+            <tr>
+                <td><strong>{{ item.item_name }}</strong><br><span style="font-size:11px;color:#aaa;">{{ item.description or '' }}</span></td>
+                <td>{{ item.category or 'General' }}</td>
+                <td>₹{{ "%.2f"|format(item.price) }}</td>
+                <td>
+                    {% if item.quantity == 0 %}
+                    <span class="stock-out">0 — Out of Stock</span>
+                    {% elif item.quantity <= 5 %}
+                    <span class="stock-low">⚠️ {{ item.quantity }} (Low)</span>
+                    {% else %}
+                    <span class="stock-ok">{{ item.quantity }}</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge {% if item.available %}badge-avail{% else %}badge-unavail{% endif %}">
+                    {% if item.available %}✅ Available{% else %}❌ Hidden{% endif %}
+                </span></td>
+                <td style="font-size:12px;">
+                    {% if item.available and item.quantity > 0 %}
+                    <span style="color:#2e7d32;">✅ YES — Orderable</span>
+                    {% elif item.available and item.quantity == 0 %}
+                    <span style="color:#e65100;">⚠️ Visible but Out of Stock</span>
+                    {% else %}
+                    <span style="color:#d32f2f;">❌ Hidden from Menu</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/manager/menu/toggle/{{ item.id }}" class="btn btn-sm {% if item.available %}btn-orange{% else %}btn-green{% endif %}">
+                        {% if item.available %}Hide{% else %}Show{% endif %}
+                    </a>
+                    <button onclick="editItem({{ item.id }},'{{ item.item_name }}',{{ item.price }},'{{ item.description or '' }}','{{ item.category or 'General' }}',{{ item.quantity }})" class="btn btn-sm btn-purple">Edit</button>
+                    <a href="/manager/menu/delete/{{ item.id }}" class="btn btn-sm btn-red" onclick="return confirm('Disable this item? Students will not see it.')">Disable</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <h3>✏️ Edit Menu Item</h3>
+        <form id="editForm" method="POST">
+            <div class="form-group" style="margin-bottom:12px;"><label>Item Name</label><input name="item_name" id="edit_name" required></div>
+            <div class="form-group" style="margin-bottom:12px;"><label>Price (₹)</label><input name="price" id="edit_price" type="number" step="0.01" required></div>
+            <div class="form-group" style="margin-bottom:12px;"><label>Quantity (visible to students)</label><input name="quantity" id="edit_qty" type="number" min="0" required></div>
+            <div class="form-group" style="margin-bottom:12px;"><label>Category</label>
+                <select name="category" id="edit_category">
+                    <option>Breakfast</option><option>Main Course</option><option>Snacks</option><option>Beverages</option><option>Desserts</option><option>General</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;"><label>Description</label><input name="description" id="edit_desc"></div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn btn-purple">💾 Save</button>
+                <button type="button" onclick="closeModal()" class="btn" style="background:#ddd;color:#333;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+function editItem(id, name, price, desc, cat, qty) {
+    document.getElementById('editForm').action = '/manager/menu/edit/'+id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_price').value = price;
+    document.getElementById('edit_qty').value = qty;
+    document.getElementById('edit_desc').value = desc;
+    document.getElementById('edit_category').value = cat;
+    document.getElementById('editModal').style.display = 'block';
+}
+function closeModal() { document.getElementById('editModal').style.display='none'; }
+window.onclick = function(e) { if(e.target===document.getElementById('editModal')) closeModal(); }
+</script>
+</body>
+</html>

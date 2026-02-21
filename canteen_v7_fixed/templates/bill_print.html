@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bill - Campus Canteen</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Courier New',monospace;background:#f0f2f5;display:flex;justify-content:center;padding:30px 20px;}
+        .bill-wrap{background:white;width:380px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.12);overflow:hidden;}
+        .bill-header{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:white;padding:24px;text-align:center;}
+        .bill-header h2{font-size:22px;letter-spacing:1px;}
+        .bill-header p{font-size:12px;opacity:0.85;margin-top:4px;}
+        .bill-body{padding:20px;}
+        .bill-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px dashed #eee;}
+        .bill-row:last-child{border-bottom:none;}
+        .bill-row.bold{font-weight:bold;font-size:14px;color:#333;}
+        .bill-section{margin-bottom:16px;}
+        .bill-section h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:8px;border-bottom:1px solid #f0f0f0;padding-bottom:4px;}
+        .divider{border:none;border-top:2px dashed #ccc;margin:14px 0;}
+        .token-box{background:#f3e5f5;border:2px dashed #7b1fa2;border-radius:8px;padding:12px;text-align:center;margin:14px 0;}
+        .token-box .token-num{font-size:32px;font-weight:bold;color:#4a148c;letter-spacing:2px;}
+        .token-box .token-label{font-size:11px;color:#888;margin-top:2px;}
+        .total-box{background:#e8f5e9;border-radius:8px;padding:14px;text-align:center;margin:14px 0;}
+        .total-box .amount{font-size:28px;font-weight:bold;color:#2e7d32;}
+        .total-box .label{font-size:12px;color:#888;}
+        .status-box{border-radius:8px;padding:10px;text-align:center;margin:10px 0;font-weight:bold;font-size:14px;}
+        .status-paid{background:#e8f5e9;color:#2e7d32;}
+        .status-unpaid{background:#fff3e0;color:#e65100;}
+        .status-pending{background:#fff3e0;color:#e65100;}
+        .status-completed{background:#e8f5e9;color:#2e7d32;}
+        .status-cancelled{background:#fce4ec;color:#880e4f;}
+        .bill-footer{background:#f9f9f9;padding:16px;text-align:center;border-top:1px solid #eee;font-size:12px;color:#aaa;}
+        .btn-row{display:flex;gap:10px;justify-content:center;padding:16px 20px 20px;}
+        .btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-purple{background:#7b1fa2;color:white;}
+        .btn-gray{background:#ddd;color:#333;}
+        @media print {
+            body{background:white;padding:0;}
+            .bill-wrap{box-shadow:none;border-radius:0;width:100%;}
+            .btn-row{display:none;}
+        }
+    </style>
+</head>
+<body>
+<div class="bill-wrap">
+    <div class="bill-header">
+        <h2>🍽️ CAMPUS CANTEEN</h2>
+        <p>Online Food Ordering System</p>
+        <p style="margin-top:6px;font-size:11px;">{{ order.order_time[:16] if order.order_time else '' }}</p>
+    </div>
+
+    <div class="bill-body">
+        <!-- Token -->
+        <div class="token-box">
+            <div class="token-num">#{{ order.token_number }}</div>
+            <div class="token-label">Order Token Number</div>
+        </div>
+
+        <!-- Order Info -->
+        <div class="bill-section">
+            <h4>Order Details</h4>
+            <div class="bill-row"><span>Order ID</span><span>#{{ order.id }}</span></div>
+            <div class="bill-row"><span>Student</span><span>{{ order.username }}</span></div>
+            <div class="bill-row"><span>Order Time</span><span>{{ order.order_time[:16] if order.order_time else '-' }}</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Items -->
+        <div class="bill-section">
+            <h4>Items Ordered</h4>
+            {% for item in items %}
+            <div class="bill-row">
+                <span>{{ item.item_name }} × {{ item.quantity }}</span>
+                <span>₹{{ "%.2f"|format(item.subtotal) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Total -->
+        <div class="total-box">
+            <div class="amount">₹{{ "%.2f"|format(order.total_amount) }}</div>
+            <div class="label">Total Amount</div>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="status-box status-{{ order.payment_status }}">
+            {% if order.payment_status == 'paid' %}
+                ✅ PAID — {{ order.payment_method|upper if order.payment_method else 'CASH' }}
+            {% else %}
+                ⏳ PAYMENT PENDING
+            {% endif %}
+        </div>
+
+        {% if order.payment_status == 'paid' and order.paid_by_cashier %}
+        <div class="bill-row" style="font-size:12px;color:#888;">
+            <span>Collected by</span><span>{{ order.paid_by_cashier }}</span>
+        </div>
+        {% if order.payment_time %}
+        <div class="bill-row" style="font-size:12px;color:#888;">
+            <span>Payment Time</span><span>{{ order.payment_time[:16] }}</span>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <!-- Order Status -->
+        <div class="bill-section" style="margin-top:12px;">
+            <h4>Order Status</h4>
+            <div class="status-box status-{{ order.status }}">
+                {% if order.status == 'pending' %}⏳ Order Pending
+                {% elif order.status == 'completed' %}✅ Order Completed
+                {% elif order.status == 'cancelled' %}❌ Order Cancelled
+                {% elif order.status == 'auto_cancelled' %}🗑️ Auto Cancelled
+                {% else %}{{ order.status|title }}{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bill-footer">
+        Thank you for ordering! 😊<br>
+        Please collect your order within 30 minutes.
+    </div>
+
+    <div class="btn-row">
+        <button onclick="window.print()" class="btn btn-purple">🖨️ Print Bill</button>
+        {% if viewer == 'student' %}
+        <a href="/user/my_orders" class="btn btn-gray">← My Orders</a>
+        {% elif viewer == 'manager' %}
+        <a href="/manager/orders" class="btn btn-gray">← Orders</a>
+        {% elif viewer == 'cashier' %}
+        <a href="/cashier/dashboard" class="btn btn-gray">← Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

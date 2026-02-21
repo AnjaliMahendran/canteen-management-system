@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 50px 40px;
+            max-width: 440px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+        .logo { font-size: 54px; margin-bottom: 10px; }
+        h1 { font-size: 22px; color: #1a1a2e; margin-bottom: 5px; }
+        .tagline { color: #999; font-size: 13px; margin-bottom: 35px; }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #bbb;
+            margin-bottom: 14px;
+        }
+
+        .choice-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            padding: 18px 22px;
+            border: 2.5px solid transparent;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+            text-decoration: none;
+        }
+        .choice-btn .icon { font-size: 32px; flex-shrink: 0; }
+        .choice-btn .text .title { display: block; font-size: 15px; }
+        .choice-btn .text .sub { display: block; font-size: 12px; font-weight: normal; margin-top: 3px; }
+
+        .btn-cashier {
+            background: linear-gradient(135deg, #fff3e0, #fbe9e7);
+            border-color: #ffcc80;
+            color: #e65100;
+        }
+        .btn-cashier:hover { background: linear-gradient(135deg, #ffe0b2, #fff3e0); color: #e65100; }
+        .btn-cashier .text .sub { color: #FF9800; }
+
+        .btn-manager {
+            background: linear-gradient(135deg, #f3e5f5, #ede7f6);
+            border-color: #ce93d8;
+            color: #4a148c;
+        }
+        .btn-manager:hover { background: linear-gradient(135deg, #e1bee7, #f3e5f5); color: #4a148c; }
+        .btn-manager .text .sub { color: #9C27B0; }
+
+        .btn-college-admin {
+            background: linear-gradient(135deg, #fce4ec, #ffeeff);
+            border-color: #f48fb1;
+            color: #880e4f;
+        }
+        .btn-college-admin:hover { background: linear-gradient(135deg, #f8bbd0, #fce4ec); color: #880e4f; }
+        .btn-college-admin .text .sub { color: #e91e63; }
+
+        .btn-vendor {
+            background: linear-gradient(135deg, #e3f2fd, #e8eaf6);
+            border-color: #90caf9;
+            color: #0d47a1;
+        }
+        .btn-vendor:hover { background: linear-gradient(135deg, #bbdefb, #e3f2fd); color: #0d47a1; }
+        .btn-vendor .text .sub { color: #1565c0; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: #aaa;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">🔐</div>
+        <h1>Admin Login</h1>
+        <p class="tagline">Select your admin role to continue</p>
+
+        <div class="section-label">I am a...</div>
+
+        <a href="/login/cashier" class="choice-btn btn-cashier">
+            <span class="icon">💰</span>
+            <span class="text">
+                <span class="title">Cashier</span>
+                <span class="sub">Manage payments &amp; order tokens</span>
+            </span>
+        </a>
+
+        <a href="/login/canteen_manager" class="choice-btn btn-manager">
+            <span class="icon">👨‍🍳</span>
+            <span class="text">
+                <span class="title">Canteen Manager</span>
+                <span class="sub">Manage menu, inventory &amp; orders</span>
+            </span>
+        </a>
+
+        <a href="/login/college_admin" class="choice-btn btn-college-admin">
+            <span class="icon">🏫</span>
+            <span class="text">
+                <span class="title">College Administrator</span>
+                <span class="sub">Full system access &amp; reports</span>
+            </span>
+        </a>
+
+        <a href="/login/vendor" class="choice-btn btn-vendor">
+            <span class="icon">🚚</span>
+            <span class="text">
+                <span class="title">Vendor</span>
+                <span class="sub">Supply requests &amp; delivery management</span>
+            </span>
+        </a>
+
+        <a href="/login/canteen_worker" class="choice-btn btn-cashier" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#86efac">
+            <span class="icon">🔧</span>
+            <span class="text">
+                <span class="title">Canteen Worker</span>
+                <span class="sub" style="color:#16a34a">Menu, stock reports &amp; alerts</span>
+            </span>
+        </a>
+
+        <a href="/register/admin_role" class="choice-btn" style="background:linear-gradient(135deg,#fdf4ff,#f3e8ff);border:2px solid #d8b4fe;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;text-decoration:none">
+            <span style="font-size:1.8rem">📝</span>
+            <span class="text">
+                <span class="title" style="color:#6b21a8;font-weight:700">Register New Staff</span>
+                <span class="sub" style="color:#7c3aed">Cashier / Manager / Vendor / Worker</span>
+            </span>
+        </a>
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+</body>
+</html>

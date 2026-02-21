@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vendor Request Approvals</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:Arial,sans-serif;background:#f0f2f5;}
+        .navbar{background:linear-gradient(135deg,#1a237e,#283593);color:white;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;}
+        .navbar h1{font-size:18px;}
+        .nav-links a{color:rgba(255,255,255,.8);text-decoration:none;margin-left:10px;padding:6px 12px;border-radius:6px;font-size:13px;background:rgba(255,255,255,.12);}
+        .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.25);color:white;}.nav-links a.logout{color:#fca5a5;}
+        .container{max-width:1150px;margin:28px auto;padding:0 20px;}
+        .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+        .page-title{font-size:22px;font-weight:700;color:#1a237e;}
+        .info-box{background:#e8eaf6;border-left:4px solid #3f51b5;border-radius:8px;padding:12px 16px;font-size:13px;color:#283593;margin-bottom:20px;}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px;}
+        .stat-card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;border-top:4px solid #3949ab;}
+        .stat-card.orange{border-top-color:#f57c00;}.stat-card.green{border-top-color:#388e3c;}
+        .stat-card .num{font-size:28px;font-weight:bold;color:#333;}.stat-card .label{font-size:12px;color:#888;margin-top:4px;}
+        .filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+        .filter-btn{padding:6px 14px;border:1.5px solid #ddd;border-radius:20px;background:white;font-size:12px;font-weight:600;cursor:pointer;color:#555;text-decoration:none;}
+        .filter-btn.active,.filter-btn:hover{background:#3949ab;color:white;border-color:#3949ab;}
+        .card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;margin-bottom:24px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;}
+        th{background:#f5f5f5;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;border-bottom:1px solid #e0e0e0;}
+        td{padding:10px 14px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+        tr:hover td{background:#fafafa;}
+        .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;}
+        .badge-pending_admin{background:#e8eaf6;color:#3949ab;}
+        .badge-admin_approved{background:#e8f5e9;color:#2e7d32;}
+        .badge-rejected_admin{background:#fce4ec;color:#880e4f;}
+        .badge-vendor_delivering{background:#fff3e0;color:#e65100;}
+        .badge-fulfilled{background:#e3f2fd;color:#0d47a1;}
+        .btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-green{background:#388e3c;color:white;}.btn-red{background:#c62828;color:white;}
+        .btn-sm{padding:4px 10px;font-size:12px;}
+        .inline-form{display:inline;}
+        .cost-tag{background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;}
+        .modal-box{background:white;border-radius:12px;padding:24px;max-width:440px;margin:80px auto;}
+        .modal-box h3{margin-bottom:16px;font-size:16px;color:#1a237e;}
+        .form-group{margin-bottom:12px;}
+        .form-group label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px;}
+        .form-group textarea,.form-group input{width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;}
+        .actions{display:flex;gap:6px;flex-wrap:wrap;}
+        select.filter-select{padding:7px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;background:white;}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>🏛️ College Admin Portal</h1>
+    <div class="nav-links">
+        <a href="/college_admin/dashboard">🏠 Home</a>
+        <a href="/college_admin/canteens">🏪 Canteen</a>
+        <a href="/college_admin/policies">📋 Policies</a>
+        <a href="/college_admin/pricing">💰 Pricing</a>
+        <a href="/college_admin/vendors">🤝 Vendors</a>
+        <a href="/college_admin/vendor_requests" class="active">📦 Requests</a>
+        <a href="/college_admin/staff">👥 Staff</a>
+        <a href="/college_admin/reports">📊 Reports</a>
+        <a href="/college_admin/announcements">📢 Announce</a>
+        <a href="/college_admin/audit">🔍 Audit</a>
+    <a href="/college_admin/registrations">🆕 Registrations</a>
+        <a href="/logout" class="logout">🚪 Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="page-header">
+        <div class="page-title">📦 Vendor Request Approvals
+            {% if pending_count %}<span style="background:#e65100;color:white;padding:2px 10px;border-radius:12px;font-size:14px;margin-left:10px;">{{ pending_count }} Pending</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="info-box">
+        🔄 <strong>Workflow:</strong> Canteen Managers submit requests → <strong>You approve or reject</strong> → Approved requests are sent to Vendors → Vendors deliver and record payment.
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card orange">
+            <div class="num">{{ pending_count }}</div>
+            <div class="label">Awaiting Your Review</div>
+        </div>
+        <div class="stat-card green">
+            <div class="num">{{ requests | selectattr('status','equalto','admin_approved') | list | length }}</div>
+            <div class="label">Approved (Pending Delivery)</div>
+        </div>
+        <div class="stat-card">
+            <div class="num">{{ requests | selectattr('status','equalto','fulfilled') | list | length }}</div>
+            <div class="label">Fulfilled</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+        <a href="?status=all&canteen_id={{ selected_cid }}" class="filter-btn {% if status_filter=='all' %}active{% endif %}">All</a>
+        <a href="?status=pending_admin&canteen_id={{ selected_cid }}" class="filter-btn {% if status_filter=='pending_admin' %}active{% endif %}">⏳ Pending</a>
+        <a href="?status=admin_approved&canteen_id={{ selected_cid }}" class="filter-btn {% if status_filter=='admin_approved' %}active{% endif %}">✅ Approved</a>
+        <a href="?status=rejected_admin&canteen_id={{ selected_cid }}" class="filter-btn {% if status_filter=='rejected_admin' %}active{% endif %}">❌ Rejected</a>
+        <a href="?status=vendor_delivering&canteen_id={{ selected_cid }}" class="filter-btn {% if status_filter=='vendor_delivering' %}active{% endif %}">🚚 Delivering</a>
+        <a href="?status=fulfilled&canteen_id={{ selected_cid }}" class="filter-btn {% if status_filter=='fulfilled' %}active{% endif %}">📦 Fulfilled</a>
+        &nbsp;
+        <select class="filter-select" onchange="window.location.href='?status={{ status_filter }}&canteen_id='+this.value">
+            <option value="all" {% if selected_cid=='all' %}selected{% endif %}>🏪 All Canteens</option>
+            {% for c in canteens %}
+            <option value="{{ c.id }}" {% if selected_cid==c.id|string %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>#</th><th>Canteen</th><th>Item</th><th>Qty / Unit</th>
+                <th>Est. Cost</th><th>Preferred Vendor</th><th>Notes</th>
+                <th>Status</th><th>Payment Received</th><th>Requested</th><th>Actions</th>
+            </tr>
+            {% for r in requests %}
+            <tr>
+                <td style="color:#aaa;">{{ loop.index }}</td>
+                <td><span style="font-size:12px;background:#e8eaf6;color:#3949ab;padding:2px 8px;border-radius:12px;">{{ r.canteen_name or '—' }}</span></td>
+                <td><strong>{{ r.item_name }}</strong></td>
+                <td>{{ r.quantity_requested }} {{ r.unit }}</td>
+                <td><span class="cost-tag">₹{{ "%.0f"|format(r.estimated_cost or 0) }}</span></td>
+                <td>{{ r.vendor_name or '-' }}</td>
+                <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ r.notes }}">{{ r.notes or '-' }}</td>
+                <td>
+                    <span class="badge badge-{{ r.status }}">
+                        {% if r.status=='pending_admin' %}⏳ Pending Review
+                        {% elif r.status=='admin_approved' %}✅ Approved
+                        {% elif r.status=='rejected_admin' %}❌ Rejected
+                        {% elif r.status=='vendor_delivering' %}🚚 Delivering
+                        {% elif r.status=='fulfilled' %}📦 Fulfilled
+                        {% else %}{{ r.status }}{% endif %}
+                    </span>
+                    {% if r.admin_note %}<br><span style="font-size:11px;color:#666;">{{ r.admin_note }}</span>{% endif %}
+                </td>
+                <td style="font-size:12px;">
+                    {% if r.status=='fulfilled' %}
+                        <strong style="color:#2e7d32;">₹{{ "%.0f"|format(r.payment_amount or 0) }}</strong>
+                        <br><span style="color:#888;">{{ r.payment_method or '' }}</span>
+                        <br><span style="color:#aaa;">by {{ r.payment_by or r.vendor_name or '—' }}</span>
+                    {% else %}<span style="color:#aaa;">Pending</span>{% endif %}
+                </td>
+                <td style="font-size:12px;color:#888;">{{ r.requested_at[:10] if r.requested_at else '-' }}</td>
+                <td>
+                    <div class="actions">
+                    {% if r.status == 'pending_admin' %}
+                        <button onclick="openAction({{ r.id }},'approve')" class="btn btn-sm btn-green">✅ Approve</button>
+                        <button onclick="openAction({{ r.id }},'reject')" class="btn btn-sm btn-red">❌ Reject</button>
+                    {% elif r.status in ('admin_approved','vendor_delivering') %}
+                        <span style="color:#888;font-size:12px;">Awaiting vendor</span>
+                    {% else %}
+                        <span style="color:#aaa;font-size:12px;">—</span>
+                    {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="11" style="text-align:center;color:#aaa;padding:30px;">No vendor requests found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- Action Modal -->
+<div class="modal" id="actionModal">
+    <div class="modal-box">
+        <h3 id="actionTitle">Action</h3>
+        <form id="actionForm" method="POST">
+            <div class="form-group">
+                <label>Note / Reason (shown to manager)</label>
+                <textarea name="note" rows="3" placeholder="Optional note for the canteen manager..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" id="actionBtn" class="btn btn-green">Confirm</button>
+                <button type="button" onclick="document.getElementById('actionModal').style.display='none'" class="btn" style="background:#ddd;color:#333;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openAction(id, action) {
+    const form = document.getElementById('actionForm');
+    form.action = '/college_admin/vendor_requests/' + id + '/' + action;
+    document.getElementById('actionTitle').textContent = action === 'approve' ? '✅ Approve Vendor Request' : '❌ Reject Vendor Request';
+    const btn = document.getElementById('actionBtn');
+    btn.textContent = action === 'approve' ? '✅ Approve & Notify Vendor' : '❌ Reject';
+    btn.className = 'btn ' + (action === 'approve' ? 'btn-green' : 'btn-red');
+    document.getElementById('actionModal').style.display = 'block';
+}
+window.onclick = e => {
+    if (e.target === document.getElementById('actionModal'))
+        document.getElementById('actionModal').style.display = 'none';
+}
+</script>
+</body>
+</html>

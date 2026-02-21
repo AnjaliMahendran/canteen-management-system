@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration Requests — College Admin</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
+.navbar{background:linear-gradient(135deg,#312e81,#4f46e5);color:#fff;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.navbar-title{font-size:1.05rem;font-weight:700}
+.nav-links a{color:#fff;text-decoration:none;background:rgba(255,255,255,.15);padding:6px 14px;border-radius:6px;font-size:.82rem;margin-left:8px}
+.main{max-width:1200px;margin:0 auto;padding:24px 20px}
+.page-title{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.page-sub{font-size:.83rem;color:#64748b;margin-bottom:24px}
+.filter-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:7px 18px;border:1.5px solid #e2e8f0;border-radius:20px;font-size:.82rem;font-weight:500;color:#64748b;text-decoration:none;background:#fff}
+.filter-btn:hover{border-color:#4f46e5;color:#4f46e5}
+.filter-btn.active{border-color:#4f46e5;background:#eef2ff;color:#4f46e5;font-weight:600}
+.card{background:#fff;border-radius:10px;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:20px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{text-align:left;padding:12px 16px;background:#f8fafc;color:#94a3b8;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid #e2e8f0}
+td{padding:13px 16px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafbfc}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.74rem;font-weight:600}
+.t-pending{background:#fef3c7;color:#b45309}
+.t-approved{background:#dcfce7;color:#15803d}
+.t-rejected{background:#fee2e2;color:#dc2626}
+.t-blue{background:#dbeafe;color:#1d4ed8}
+.t-purple{background:#f3e8ff;color:#7c3aed}
+.t-green{background:#dcfce7;color:#15803d}
+.t-amber{background:#fef3c7;color:#b45309}
+.t-grey{background:#f1f5f9;color:#475569}
+.uname{font-weight:700;color:#0f172a}
+.xbtn{display:inline-block;padding:5px 12px;border-radius:5px;font-size:.76rem;font-weight:600;cursor:pointer;border:1.5px solid transparent;line-height:1.4}
+.xbtn+.xbtn{margin-left:5px}
+.xbtn-green{background:#16a34a;border-color:#16a34a;color:#fff}
+.xbtn-green:hover{background:#15803d}
+.xbtn-red{background:#dc2626;border-color:#dc2626;color:#fff}
+.xbtn-red:hover{background:#b91c1c}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:#fff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.sv{font-size:1.8rem;font-weight:800}
+.sl{font-size:.74rem;color:#64748b;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.reject-form{display:inline-flex;gap:6px;align-items:center}
+.reject-input{padding:4px 8px;border:1px solid #fca5a5;border-radius:4px;font-size:.76rem;width:160px}
+.empty{text-align:center;padding:50px;color:#94a3b8}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <span class="navbar-title">🆕 Registration Requests</span>
+  <div class="nav-links">
+    <a href="/college_admin/dashboard">← Dashboard</a>
+    <a href="/logout">Logout</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-title">Staff Registration Requests</div>
+  <div class="page-sub">Review and approve or reject registration requests from cashiers, managers, vendors, and workers.</div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="sv" style="color:#b45309">{{ pending_count }}</div><div class="sl">Pending</div></div>
+    <div class="stat"><div class="sv" style="color:#15803d">{{ requests|selectattr('status','equalto','approved')|list|length }}</div><div class="sl">Approved</div></div>
+    <div class="stat"><div class="sv" style="color:#dc2626">{{ requests|selectattr('status','equalto','rejected')|list|length }}</div><div class="sl">Rejected</div></div>
+    <div class="stat"><div class="sv" style="color:#1d4ed8">{{ requests|length }}</div><div class="sl">Total</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <a href="/college_admin/registrations?status=pending" class="filter-btn {% if status_filter=='pending' %}active{% endif %}">⏳ Pending ({{ pending_count }})</a>
+    <a href="/college_admin/registrations?status=approved" class="filter-btn {% if status_filter=='approved' %}active{% endif %}">✅ Approved</a>
+    <a href="/college_admin/registrations?status=rejected" class="filter-btn {% if status_filter=='rejected' %}active{% endif %}">❌ Rejected</a>
+    <a href="/college_admin/registrations?status=all" class="filter-btn {% if status_filter=='all' %}active{% endif %}">All</a>
+  </div>
+
+  <div class="card">
+    {% if requests %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Canteen</th>
+          <th>Extra Info</th>
+          <th>Requested</th>
+          <th>Status</th>
+          <th style="width:260px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in requests %}
+      <tr>
+        <td style="color:#94a3b8">{{ r.id }}</td>
+        <td class="uname">{{ r.username }}</td>
+        <td>
+          {% if r.role=='cashier' %}<span class="tag t-amber">💰 Cashier</span>
+          {% elif r.role=='canteen_manager' %}<span class="tag t-purple">👨‍🍳 Manager</span>
+          {% elif r.role=='vendor' %}<span class="tag t-blue">🚚 Vendor</span>
+          {% elif r.role=='canteen_worker' %}<span class="tag t-green">🔧 Worker</span>
+          {% else %}<span class="tag t-grey">{{ r.role }}</span>{% endif %}
+        </td>
+        <td>{{ r.canteen_name or '—' }}</td>
+        <td style="max-width:160px;font-size:.78rem;color:#64748b">{{ r.extra_info or '—' }}</td>
+        <td style="font-size:.78rem;color:#94a3b8;white-space:nowrap">{{ r.created_at[:16] }}</td>
+        <td>
+          {% if r.status=='pending' %}<span class="tag t-pending">⏳ Pending</span>
+          {% elif r.status=='approved' %}<span class="tag t-approved">✅ Approved</span>
+          {% elif r.status=='rejected' %}<span class="tag t-rejected">❌ Rejected</span>{% endif %}
+          {% if r.reviewed_by %}<div style="font-size:.72rem;color:#94a3b8;margin-top:3px">by {{ r.reviewed_by }}</div>{% endif %}
+        </td>
+        <td>
+          {% if r.status=='pending' %}
+          <form method="post" action="/college_admin/registrations/{{ r.id }}/approve" style="display:inline">
+            <button type="submit" class="xbtn xbtn-green" onclick="return confirm('Approve {{ r.username }} as {{ r.role }}?')">✓ Approve</button>
+          </form>
+          <form method="post" action="/college_admin/registrations/{{ r.id }}/reject" style="display:inline" onsubmit="return handleReject(this)">
+            <input type="text" name="reason" placeholder="Reason (optional)" class="reject-input">
+            <button type="submit" class="xbtn xbtn-red">✗ Reject</button>
+          </form>
+          {% else %}
+          <span style="font-size:.78rem;color:#94a3b8">
+            {{ r.reviewed_at[:10] if r.reviewed_at else '' }}
+            {% if r.rejection_reason %}<br><em>{{ r.rejection_reason }}</em>{% endif %}
+          </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      {% if status_filter=='pending' %}✅ No pending registration requests.
+      {% else %}No requests found.{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function handleReject(form) {
+  const reason = form.querySelector('input[name="reason"]').value.trim();
+  if (!confirm('Reject this registration request?')) return false;
+  if (!reason) form.querySelector('input[name="reason"]').value = 'Not approved by college admin';
+  return true;
+}
+</script>
+</body>
+</html>

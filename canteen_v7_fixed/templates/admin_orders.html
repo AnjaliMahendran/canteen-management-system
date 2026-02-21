@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Orders Management</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            display: block;
+            height: auto;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-buttons button {
+            margin: 0 5px;
+        }
+        
+        .orders-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #2196F3;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .token-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-buttons button {
+            padding: 6px 12px;
+            margin: 0 3px;
+            font-size: 12px;
+        }
+        
+        .btn-complete {
+            background: #4CAF50;
+        }
+        
+        .btn-cancel {
+            background: #f44336;
+        }
+        
+        .btn-menu {
+            background: #4CAF50;
+        }
+        
+        .btn-logout {
+            background: #757575;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="header">
+            <div>
+                <h1>Orders Management</h1>
+                <p>Welcome, {{ user }}!</p>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn-menu" onclick="window.location.href='/admin/menu_management'">Manage Menu</button>
+                <button class="btn-logout" onclick="window.location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value">{{ orders|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+                <div class="stat-label">Pending Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ orders|selectattr('status', 'equalto', 'completed')|list|length }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ orders|selectattr('status', 'equalto', 'cancelled')|list|length }}</div>
+                <div class="stat-label">Cancelled</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">₹{{ orders|sum(attribute='total_amount')|round(2) }}</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+        
+        <div class="orders-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Token</th>
+                        <th>Customer</th>
+                        <th>Order Time</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr {% if order['is_offline'] %}style="background:#f0f7ff;"{% endif %}>
+                        <td>#{{ order['id'] }}</td>
+                        <td>
+                            <span class="token-badge">{{ order['token_number'] }}</span>
+                            {% if order['is_offline'] %}
+                            <br><span style="background:#e3f2fd;color:#1565c0;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;">🛒 OFFLINE</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ order['username'] }}
+                            {% if order['is_offline'] %}<br><small style="color:#888;">Walk-in</small>{% endif %}
+                        </td>
+                        <td>
+                            {{ order['order_time'][:10] }}<br>
+                            <small>{{ order['order_time'][11:16] }}</small>
+                        </td>
+                        <td>
+                            <strong>₹{{ "%.2f"|format(order['total_amount']) }}</strong>
+                            {% if order['payment_status'] == 'paid' %}
+                            <br><small style="color:#2e7d32;">✅ Paid ({{ order['payment_method'] or '' }})</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ order['status'] }}">
+                                {{ order['status'].upper() }}
+                            </span>
+                        </td>
+                        <td class="action-buttons">
+                            {% if order['status'] == 'pending' %}
+                                <button class="btn-complete" onclick="updateStatus({{ order['id'] }}, 'completed')">Complete</button>
+                                <button class="btn-cancel" onclick="updateStatus({{ order['id'] }}, 'cancelled')">Cancel</button>
+                            {% else %}
+                                <em>No actions</em>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% if not orders %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                            No orders found
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        function updateStatus(orderId, status) {
+            const message = status === 'completed' 
+                ? 'Mark this order as completed?' 
+                : 'Are you sure you want to cancel this order?';
+            
+            if (confirm(message)) {
+                window.location.href = '/admin/update_order_status/' + orderId + '/' + status;
+            }
+        }
+        
+        // Auto-refresh every 30 seconds
+        setTimeout(() => {
+            window.location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>

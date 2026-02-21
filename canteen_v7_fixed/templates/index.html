@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 50px 40px;
+            max-width: 440px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+        .logo { font-size: 64px; margin-bottom: 10px; }
+        h1 { font-size: 26px; color: #1a1a2e; margin-bottom: 6px; }
+        .tagline { color: #999; font-size: 13px; margin-bottom: 40px; }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #bbb;
+            margin-bottom: 14px;
+        }
+
+        .big-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            padding: 20px 24px;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 14px;
+            color: white;
+        }
+        .big-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+            text-decoration: none;
+            color: white;
+        }
+        .big-btn .btn-icon { font-size: 28px; }
+        .big-btn .btn-text { text-align: left; }
+        .big-btn .btn-title { display: block; font-size: 16px; }
+        .big-btn .btn-sub { display: block; font-size: 12px; opacity: 0.85; font-weight: normal; margin-top: 2px; }
+
+        .btn-user { background: linear-gradient(135deg, #4CAF50, #2e7d32); }
+        .btn-admin { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+        .divider { border: none; border-top: 1px solid #f0f0f0; margin: 22px 0; }
+        .footer { color: #ccc; font-size: 11px; margin-top: 18px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">🍽️</div>
+        <h1>Campus Canteen</h1>
+        <p class="tagline">Online Food Ordering System</p>
+
+        <div class="section-label">Who are you?</div>
+
+        <a href="/user" class="big-btn btn-user">
+            <span class="btn-icon">👤</span>
+            <span class="btn-text">
+                <span class="btn-title">User Login</span>
+                <span class="btn-sub">Students &amp; Staff</span>
+            </span>
+        </a>
+
+        <a href="/admin" class="big-btn btn-admin">
+            <span class="btn-icon">🔐</span>
+            <span class="btn-text">
+                <span class="btn-title">Admin Login</span>
+                <span class="btn-sub">Cashier, Manager &amp; College Admin</span>
+            </span>
+        </a>
+
+        <p class="footer">Need help? Contact canteen management</p>
+    </div>
+</body>
+</html>

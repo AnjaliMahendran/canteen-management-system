@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Vendor Contracts</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,sans-serif;background:#f0f2f5;}
+.navbar{background:linear-gradient(135deg,#1a237e,#283593);color:white;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;}
+.navbar h1{font-size:18px;}.nav-links a{color:rgba(255,255,255,.8);text-decoration:none;margin-left:10px;padding:6px 12px;border-radius:6px;font-size:13px;background:rgba(255,255,255,.12);}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.25);color:white;}.nav-links a.logout{color:#fca5a5;}
+.container{max-width:1100px;margin:28px auto;padding:0 20px;}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.page-title{font-size:22px;font-weight:700;color:#1a237e;}
+.btn{padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;}
+.btn-indigo{background:#3949ab;color:white;}.btn-indigo:hover{background:#303f9f;}
+.btn-green{background:#388e3c;color:white;}.btn-red{background:#c62828;color:white;}.btn-orange{background:#e65100;color:white;}
+.btn-gray{background:#ddd;color:#333;}.btn-sm{padding:4px 10px;font-size:12px;}
+.filter-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:7px 16px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;background:#e8eaf6;color:#3949ab;}
+.tab.active,.tab:hover{background:#3949ab;color:white;}
+.tab .badge{background:white;color:#3949ab;border-radius:10px;padding:1px 6px;font-size:11px;margin-left:5px;}
+.tab.active .badge{background:#1a237e;color:white;}
+.card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f5f5f5;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;border-bottom:1px solid #e0e0e0;}
+td{padding:10px 14px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+tr:hover td{background:#fafafa;}
+.s-pending{background:#fff3e0;color:#e65100;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.s-approved{background:#e8f5e9;color:#2e7d32;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.s-rejected{background:#fce4ec;color:#c62828;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.s-revoked{background:#f5f5f5;color:#757575;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;}
+.modal-box{background:white;border-radius:12px;padding:24px;max-width:480px;margin:60px auto;max-height:90vh;overflow-y:auto;}
+.modal-box h3{font-size:17px;font-weight:700;margin-bottom:16px;color:#1a237e;}
+.form-group{margin-bottom:12px;}.form-group label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;}
+.confirm-row{display:flex;align-items:center;gap:8px;background:#fff3e0;border-radius:6px;padding:10px;margin:14px 0;}
+.confirm-row input[type=checkbox]{width:16px;height:16px;}
+.inline-form{display:inline;}.actions{display:flex;gap:6px;flex-wrap:wrap;}
+</style></head><body>
+<div class="navbar"><h1>🏛️ College Admin Portal</h1><div class="nav-links">
+<a href="/college_admin/dashboard">🏠 Home</a><a href="/college_admin/canteens">🏪 Canteen</a>
+<a href="/college_admin/policies">📋 Policies</a><a href="/college_admin/pricing">💰 Pricing</a>
+<a href="/college_admin/vendors" class="active">🤝 Vendors</a><a href="/college_admin/staff">👥 Staff</a>
+<a href="/college_admin/reports">📊 Reports</a><a href="/college_admin/announcements">📢 Announce</a>
+<a href="/college_admin/audit">🔍 Audit</a>
+    <a href="/college_admin/registrations">🆕 Registrations</a><a href="/logout" class="logout">🚪 Logout</a></div></div>
+<div class="container">
+<div class="page-header">
+  <div class="page-title">🤝 Vendor Contracts {% if pending_count %}<span style="background:#e65100;color:white;padding:2px 8px;border-radius:12px;font-size:13px;">{{ pending_count }} Pending</span>{% endif %}</div>
+  <button onclick="document.getElementById('addModal').style.display='block'" class="btn btn-indigo">+ Add Vendor Contract</button>
+</div>
+<div class="filter-tabs">
+  <a href="?status=all" class="tab {% if status_filter=='all' %}active{% endif %}">All</a>
+  <a href="?status=pending" class="tab {% if status_filter=='pending' %}active{% endif %}">Pending <span class="badge">{{ pending_count }}</span></a>
+  <a href="?status=approved" class="tab {% if status_filter=='approved' %}active{% endif %}">Approved</a>
+  <a href="?status=rejected" class="tab {% if status_filter=='rejected' %}active{% endif %}">Rejected</a>
+  <a href="?status=revoked" class="tab {% if status_filter=='revoked' %}active{% endif %}">Revoked</a>
+</div>
+<div class="card"><table>
+  <tr><th>Vendor User</th><th>Type</th><th>Items Supplied</th><th>Period</th><th>Status</th><th>Actions</th></tr>
+  {% for c in contracts %}
+  <tr>
+    <td><strong>{{ c.vendor_username }}</strong></td>
+    <td>{{ c.contract_type|title }}</td>
+    <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.items_supplied or '—' }}</td>
+    <td style="font-size:12px;">{{ c.start_date or '—' }}<br>to {{ c.end_date or '—' }}</td>
+    <td><span class="s-{{ c.status }}">{{ c.status|title }}</span></td>
+    <td>
+      <div class="actions">
+      {% if c.status=='pending' %}
+      <form method="post" action="/college_admin/vendors/approve/{{ c.id }}" class="inline-form" onsubmit="return confirmAction(this,'Approve')">
+        <input type="hidden" name="confirm_action" value="1"><button type="submit" class="btn btn-sm btn-green">✅ Approve</button></form>
+      <form method="post" action="/college_admin/vendors/reject/{{ c.id }}" class="inline-form" onsubmit="return confirmAction(this,'Reject')">
+        <input type="hidden" name="confirm_action" value="1"><button type="submit" class="btn btn-sm btn-red">❌ Reject</button></form>
+      {% elif c.status=='approved' %}
+      <form method="post" action="/college_admin/vendors/revoke/{{ c.id }}" class="inline-form" onsubmit="return confirmAction(this,'Revoke')">
+        <input type="hidden" name="confirm_action" value="1"><button type="submit" class="btn btn-sm btn-orange">🚫 Revoke</button></form>
+      {% else %}<span style="color:#aaa;font-size:12px;">—</span>{% endif %}
+      </div>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px;">No vendor contracts found.</td></tr>
+  {% endfor %}
+</table></div></div>
+
+<!-- Add Modal -->
+<div class="modal" id="addModal"><div class="modal-box">
+  <h3>➕ Add Vendor Contract</h3>
+  <form method="post" action="/college_admin/vendors/add">
+    <div class="form-group"><label>Vendor User (must have vendor login)</label>
+      <select name="user_id" required>
+        <option value="">— Select vendor user —</option>
+        {% for v in vendor_users %}<option value="{{ v.id }}">{{ v.username }}</option>{% endfor %}
+      </select></div>
+    <div class="form-group"><label>Contract Type</label>
+      <select name="contract_type"><option value="supply">Supply</option><option value="service">Service</option><option value="maintenance">Maintenance</option></select></div>
+    <div class="form-group"><label>Items Supplied</label><input name="items_supplied" placeholder="e.g. Rice, Vegetables, Dairy"></div>
+    <div class="form-group"><label>Start Date</label><input type="date" name="start_date"></div>
+    <div class="form-group"><label>End Date</label><input type="date" name="end_date"></div>
+    <div class="form-group"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+    <div class="confirm-row"><input type="checkbox" name="confirm_action" id="ca1"><label for="ca1">I confirm adding this contract</label></div>
+    <div style="display:flex;gap:10px;"><button type="submit" class="btn btn-indigo">➕ Add Contract</button>
+    <button type="button" onclick="document.getElementById('addModal').style.display='none'" class="btn btn-gray">Cancel</button></div>
+  </form>
+</div></div>
+<script>
+function confirmAction(form,action){return confirm(action+' this vendor contract?');}
+window.onclick=e=>{if(e.target.id==='addModal')document.getElementById('addModal').style.display='none';}
+</script></body></html>

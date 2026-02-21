@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Registration — Campus Canteen</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;padding:40px 36px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.logo{text-align:center;margin-bottom:28px}
+.logo .icon{font-size:3rem;display:block;margin-bottom:10px}
+.logo h1{font-size:1.3rem;color:#1a1a2e;margin-bottom:4px}
+.logo p{font-size:.82rem;color:#888}
+.role-tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.role-tab{flex:1;min-width:100px;text-align:center;padding:8px 4px;border:2px solid #e0e0e0;border-radius:8px;font-size:.78rem;font-weight:600;color:#888;text-decoration:none;cursor:pointer;transition:all .2s}
+.role-tab:hover{border-color:#2563eb;color:#2563eb}
+.role-tab.active{border-color:#2563eb;background:#eff6ff;color:#2563eb}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:.75rem;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border:2px solid #e0e0e0;border-radius:8px;font-size:.88rem;font-family:inherit;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#2563eb;outline:none}
+.fg .hint{font-size:.72rem;color:#aaa;margin-top:4px}
+.btn{width:100%;padding:13px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:4px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 20px rgba(37,99,235,.35)}
+.error{background:#ffeaea;border:1px solid #fecaca;color:#991b1b;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:.84rem}
+.success-box{background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:28px;text-align:center}
+.success-box .sicon{font-size:2.5rem;display:block;margin-bottom:12px}
+.success-box h3{color:#15803d;margin-bottom:8px}
+.success-box p{font-size:.85rem;color:#166534;margin-bottom:16px}
+.success-box .uid{background:#fff;border:1px solid #86efac;border-radius:6px;padding:8px 16px;font-weight:700;color:#15803d;display:inline-block;margin-bottom:16px;font-size:.95rem}
+.success-box a{display:inline-block;background:#16a34a;color:#fff;padding:10px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:.88rem}
+.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:.82rem;color:#1d4ed8}
+.back{display:block;text-align:center;margin-top:14px;color:#aaa;font-size:.82rem;text-decoration:none}
+.back:hover{color:#666}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    {% if role=='cashier' %}<span class="icon">💰</span>
+    {% elif role=='canteen_manager' %}<span class="icon">👨‍🍳</span>
+    {% elif role=='vendor' %}<span class="icon">🚚</span>
+    {% elif role=='canteen_worker' %}<span class="icon">🔧</span>
+    {% else %}<span class="icon">🔐</span>{% endif %}
+    <h1>Staff Registration</h1>
+    <p>Campus Canteen — Requires College Admin Approval</p>
+  </div>
+
+  <div class="role-tabs">
+    <a href="/register/admin_role?role=cashier" class="role-tab {% if role=='cashier' %}active{% endif %}">💰 Cashier</a>
+    <a href="/register/admin_role?role=canteen_manager" class="role-tab {% if role=='canteen_manager' %}active{% endif %}">👨‍🍳 Manager</a>
+    <a href="/register/admin_role?role=vendor" class="role-tab {% if role=='vendor' %}active{% endif %}">🚚 Vendor</a>
+    <a href="/register/admin_role?role=canteen_worker" class="role-tab {% if role=='canteen_worker' %}active{% endif %}">🔧 Worker</a>
+  </div>
+
+  {% if success %}
+  <div class="success-box">
+    <span class="sicon">⏳</span>
+    <h3>Request Submitted!</h3>
+    <p>Your registration is pending approval from the College Admin. You will be notified once approved.</p>
+    <div class="uid">{{ username }}</div><br>
+    <a href="/admin">← Back to Login</a>
+  </div>
+  {% else %}
+
+  {% if error %}<div class="error">⚠️ {{ error }}</div>{% endif %}
+
+  <div class="info-box">
+    ℹ️ Registration for <strong>{{ role.replace('_',' ').title() }}</strong> requires College Admin approval before you can log in.
+  </div>
+
+  <form method="POST">
+    <input type="hidden" name="role" value="{{ role }}">
+    <div class="fg">
+      <label>Username *</label>
+      <input type="text" name="username" placeholder="Choose a username (e.g. cashier_john)" required minlength="3">
+      <div class="hint">Min 3 characters, no spaces</div>
+    </div>
+    {% if role in ['cashier','canteen_manager','canteen_worker'] %}
+    <div class="fg">
+      <label>Canteen *</label>
+      <select name="canteen_id" required>
+        <option value="">Select your canteen</option>
+        {% for c in canteens %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    {% if role == 'vendor' %}
+    <div class="fg">
+      <label>Items / Products Supplied</label>
+      <input type="text" name="extra_info" placeholder="e.g. Rice, Vegetables, Dairy Products">
+      <div class="hint">List the items you supply to the canteen</div>
+    </div>
+    {% endif %}
+    <div class="fg">
+      <label>Password *</label>
+      <input type="password" name="password" placeholder="Min 6 characters" required minlength="6">
+    </div>
+    <div class="fg">
+      <label>Confirm Password *</label>
+      <input type="password" name="confirm_password" placeholder="Re-enter password" required>
+    </div>
+    <button type="submit" class="btn">📤 Submit Registration Request</button>
+  </form>
+  {% endif %}
+
+  <a href="/admin" class="back">← Back to Admin Login</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worker Alerts & Reports</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+:root{--primary:#2563eb;--success:#16a34a;--warning:#d97706;--danger:#dc2626;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+.topbar{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.topbar h1{font-size:1.2rem}
+.nav{display:flex;gap:8px}
+.nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:6px;font-size:.82rem}
+.container{max-width:1200px;margin:24px auto;padding:0 20px}
+.card{background:var(--card);border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:20px}
+.section-title{font-size:1rem;font-weight:600;margin-bottom:14px;color:var(--text)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.badge-success{background:#dcfce7;color:#16a34a}
+.badge-danger{background:#fee2e2;color:#dc2626}
+.badge-warning{background:#fef3c7;color:#d97706}
+.badge-info{background:#dbeafe;color:#2563eb}
+.badge-urgent{background:#dc2626;color:#fff}
+.btn{display:inline-block;padding:6px 14px;border-radius:6px;font-size:.8rem;font-weight:500;cursor:pointer;border:none}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.alert-row{border-left:4px solid var(--warning);background:#fff;border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.alert-row.urgent{border-left-color:var(--danger);background:#fff5f5}
+.alert-row.resolved{border-left-color:#a7f3d0;opacity:.7}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;padding:10px 12px;background:#f8fafc;color:var(--muted);font-weight:600;border-bottom:2px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border)}
+tr:hover td{background:#f8fafc}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px}
+.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:.9rem;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>🔔 Worker Alerts & Reports</h1>
+  </div>
+  <div class="nav">
+    <a href="/manager/dashboard">← Dashboard</a>
+    <a href="/logout">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('alerts',this)">🚨 Alerts ({{ alerts|selectattr('status','equalto','open')|list|length }} open)</button>
+    <button class="tab-btn" onclick="showTab('reports',this)">📋 Stock Reports ({{ reports|length }})</button>
+  </div>
+
+  <!-- ALERTS -->
+  <div id="tab-alerts" class="tab-content active">
+    {% if alerts %}
+      {% for a in alerts %}
+      <div class="alert-row {% if a.severity == 'urgent' %}urgent{% elif a.status == 'resolved' %}resolved{% endif %}">
+        <div style="flex:1">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+            <strong>{{ a.title }}</strong>
+            <span class="badge badge-info">{{ a.alert_type.replace('_',' ').title() }}</span>
+            {% if a.severity == 'urgent' %}<span class="badge badge-urgent">URGENT</span>{% elif a.severity == 'high' %}<span class="badge badge-danger">HIGH</span>{% endif %}
+            {% if a.status == 'resolved' %}<span class="badge badge-success">✓ Resolved</span>{% else %}<span class="badge badge-warning">Open</span>{% endif %}
+          </div>
+          <p style="font-size:.85rem;color:#374151">{{ a.message }}</p>
+          <p style="font-size:.75rem;color:var(--muted);margin-top:4px">
+            Raised by <strong>{{ a.worker_name }}</strong> · {{ a.created_at[:16] }}
+            {% if a.resolved_by %} · Resolved by {{ a.resolved_by }} on {{ a.resolved_at[:16] }}{% endif %}
+          </p>
+        </div>
+        {% if a.status == 'open' %}
+        <form method="post" action="/manager/alerts/{{ a.id }}/resolve">
+          <button type="submit" class="btn btn-success">✓ Resolve</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="card" style="text-align:center;color:var(--muted);padding:40px">
+      ✅ No alerts from workers. All clear!
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- STOCK REPORTS -->
+  <div id="tab-reports" class="tab-content">
+    {% if reports %}
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Worker</th>
+            <th>Unavailable / Low</th>
+            <th>Excess Stock</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in reports %}
+        <tr>
+          <td>{{ r.report_date }}</td>
+          <td><strong>{{ r.worker_name }}</strong></td>
+          <td>
+            {% if r.items_unavailable %}
+            <span style="color:var(--danger)">{{ r.items_unavailable }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if r.items_excess %}
+            <span style="color:var(--warning)">{{ r.items_excess }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ r.notes or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;color:var(--muted);padding:40px">
+      📋 No stock reports submitted yet.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+function showTab(name,el){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

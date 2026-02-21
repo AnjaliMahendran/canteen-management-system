@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-area .icon { font-size: 50px; }
+        .logo-area h1 { font-size: 24px; color: #1a1a2e; margin: 8px 0 4px; }
+        .logo-area p { color: #888; font-size: 14px; margin: 0; }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        .form-group input:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+
+        .form-group .hint {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .id-preview {
+            background: #f0f8f0;
+            border: 1px solid #c8e6c9;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-family: monospace;
+            font-size: 14px;
+            color: #2e7d32;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .error-box {
+            background: #ffeaea;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .success-box .icon { font-size: 40px; margin-bottom: 10px; }
+        .success-box h3 { margin: 0 0 10px; }
+        .success-box .user-id {
+            background: white;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+            color: #155724;
+            margin: 10px 0 15px;
+            display: inline-block;
+        }
+
+        .success-box a {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-link a { color: #4CAF50; font-weight: bold; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            color: #aaa;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #666; }
+
+        .format-guide {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: #5d4037;
+        }
+
+        .format-guide strong { color: #e65100; }
+        .format-guide code {
+            background: #fff3e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="logo-area">
+            <div class="icon">🍽️</div>
+            <h1>Create Account</h1>
+            <p>Campus Canteen Online Ordering</p>
+        </div>
+
+        {% if success %}
+        <div class="success-box">
+            <div class="icon">🎉</div>
+            <h3>Registration Successful!</h3>
+            <p>Your account has been created for:</p>
+            <div class="user-id">{{ registered_user }}</div>
+            <p>You can now login with your ID and password.</p>
+            <a href="/login/student">Go to Login →</a>
+        </div>
+        {% else %}
+
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <div class="format-guide">
+            📋 <strong>Student ID Format:</strong><br>
+            <code>CB.PS.I5DAS22136</code> — College prefix + 2 chars + 3 letters + 5 digits<br>
+            <small>Examples: CB.PS.U5MBA23001 · CB.PS.I5DAS22136 · CB.PS.A5BCA21050</small>
+        </div>
+
+        <form method="POST" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label>Student ID</label>
+                <input
+                    name="username"
+                    id="usernameInput"
+                    placeholder="CB.PS.I5DAS22136"
+                    required
+                    oninput="previewId(this.value)"
+                    value="{{ username or '' }}"
+                    autocomplete="off"
+                    style="text-transform: uppercase;"
+                >
+                <div class="id-preview" id="idPreview"></div>
+                <div class="hint">Enter your official student enrollment ID</div>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input
+                    name="password"
+                    id="passwordInput"
+                    type="password"
+                    placeholder="Min 6 characters (letters/numbers only)"
+                    required
+                    autocomplete="new-password"
+                >
+                <div class="hint">Use only letters (A-Z) and numbers (0-9)</div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input
+                    name="confirm_password"
+                    id="confirmInput"
+                    type="password"
+                    placeholder="Re-enter your password"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <button type="submit" class="btn-register">✅ Create Account</button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="/login/student">Login here</a>
+        </div>
+
+        {% endif %}
+
+        <a href="/user" class="back-link">← Back</a>
+    </div>
+
+    <script>
+        function previewId(value) {
+            const upper = value.toUpperCase();
+            const preview = document.getElementById('idPreview');
+            const pattern = /^CB\.PS\.[A-Z0-9]{2}[A-Z]{3}\d{5}$/;
+            if (upper.length >= 5) {
+                preview.style.display = 'block';
+                if (pattern.test(upper)) {
+                    preview.style.background = '#f0f8f0';
+                    preview.style.borderColor = '#c8e6c9';
+                    preview.style.color = '#2e7d32';
+                    preview.innerHTML = '✅ ' + upper;
+                } else {
+                    preview.style.background = '#fff5f5';
+                    preview.style.borderColor = '#ffcdd2';
+                    preview.style.color = '#c62828';
+                    preview.innerHTML = '⚠️ ' + upper + ' — format not valid yet';
+                }
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        function validateForm() {
+            const username = document.getElementById('usernameInput').value.toUpperCase();
+            const password = document.getElementById('passwordInput').value;
+            const confirm = document.getElementById('confirmInput').value;
+            const pattern = /^CB\.PS\.[A-Z0-9]{2}[A-Z]{3}\d{5}$/;
+
+            if (!pattern.test(username)) {
+                alert('Please enter a valid Student ID.\nFormat: CB.PS.I5DAS22136');
+                return false;
+            }
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters.');
+                return false;
+            }
+            if (!/^[A-Za-z0-9]+$/.test(password)) {
+                alert('Password must contain only letters and numbers.');
+                return false;
+            }
+            if (password !== confirm) {
+                alert('Passwords do not match!');
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

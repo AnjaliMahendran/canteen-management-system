@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Campus Canteen</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body{display:block;min-height:100vh;background:#f4f6f8;padding:25px 20px 40px;}
+        .orders-wrapper{max-width:820px;margin:0 auto;}
+        .header-bar{background:white;padding:20px 25px;border-radius:14px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,0.08);display:flex;justify-content:space-between;align-items:center;}
+        .header-bar h2{margin:0;color:#333;font-size:20px;}
+        .header-bar p{margin:3px 0 0;color:#888;font-size:13px;}
+        .btn-back{background:#4CAF50;padding:10px 22px;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;}
+        .order-card{background:white;border-radius:14px;padding:22px 25px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:5px solid #e0e0e0;}
+        .order-card.status-pending{border-left-color:#FF9800;}
+        .order-card.status-completed{border-left-color:#4CAF50;}
+        .order-card.status-cancelled,.order-card.status-auto_cancelled{border-left-color:#f44336;}
+        .order-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+        .token-badge{background:#4CAF50;color:white;padding:8px 18px;border-radius:8px;font-size:20px;font-weight:bold;}
+        .status-chip{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;}
+        .chip-pending{background:#fff3cd;color:#856404;}
+        .chip-completed{background:#d4edda;color:#155724;}
+        .chip-cancelled,.chip-auto_cancelled{background:#f8d7da;color:#721c24;}
+        .pay-chip-unpaid{background:#fff3cd;color:#856404;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;}
+        .pay-chip-paid{background:#d4edda;color:#155724;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;}
+        .order-mid{color:#888;font-size:13px;margin-bottom:10px;}
+        .order-items-text{background:#f9f9f9;border-radius:8px;padding:8px 12px;font-size:13px;color:#555;margin-bottom:12px;}
+        .order-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f0f0;padding-top:12px;gap:10px;flex-wrap:wrap;}
+        .order-amount{font-size:22px;font-weight:bold;color:#4CAF50;}
+        .order-id{color:#bbb;font-size:12px;}
+        .btn-bill{background:#7b1fa2;color:white;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:bold;text-decoration:none;display:inline-block;}
+        .btn-bill:hover{background:#4a148c;color:white;}
+        .empty-state{text-align:center;padding:60px 20px;background:white;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,0.07);}
+        .empty-state .icon{font-size:60px;margin-bottom:15px;}
+    </style>
+</head>
+<body>
+<div class="orders-wrapper">
+    <div class="header-bar">
+        <div>
+            <h2>📋 My Orders</h2>
+            <p>{{ user }} — Recent order history</p>
+        </div>
+        <button class="btn-back" onclick="window.location.href='/user/menu'">← Back to Menu</button>
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        {% set status = order[4] %}
+        {% set pay_status = order[5] %}
+        <div class="order-card status-{{ status }}">
+            <div class="order-top">
+                <div class="token-badge">🎫 #{{ order[1] }}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <span class="status-chip chip-{{ status }}">
+                        {% if status=='pending' %}⏳ Pending
+                        {% elif status=='completed' %}✅ Completed
+                        {% elif status=='cancelled' %}❌ Cancelled
+                        {% elif status=='auto_cancelled' %}🗑️ Auto Cancelled
+                        {% else %}{{ status }}{% endif %}
+                    </span>
+                    {% if pay_status == 'paid' %}
+                    <span class="pay-chip-paid">💵 Paid</span>
+                    {% else %}
+                    <span class="pay-chip-unpaid">⏳ Unpaid</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="order-mid">
+                📅 {{ order[2][:10] if order[2] else '' }} &nbsp;|&nbsp;
+                🕐 {{ order[2][11:16] if order[2] else '' }}
+                {% if order[6] %}
+                &nbsp;|&nbsp; 💳 {{ order[6]|upper }}
+                {% endif %}
+            </div>
+
+            {% if order[7] and order[7] != 'None' %}
+            <div class="order-items-text">🍽️ {{ order[7] }}</div>
+            {% endif %}
+
+            <div class="order-bottom">
+                <div class="order-id">Order #{{ order[0] }}</div>
+                <div class="order-amount">₹{{ "%.2f"|format(order[3]) }}</div>
+                <a href="/user/bill/{{ order[0] }}" class="btn-bill" target="_blank">🧾 View Bill</a>
+            </div>
+        </div>
+        {% endfor %}
+        <div style="text-align:center;color:#aaa;font-size:13px;margin-top:10px;">Showing {{ orders|length }} recent order(s)</div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🛒</div>
+            <h3>No Orders Yet</h3>
+            <p style="color:#888;margin:10px 0 20px;">You haven't placed any orders yet.</p>
+            <button class="btn-back" onclick="window.location.href='/user/menu'">Browse Menu →</button>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>
